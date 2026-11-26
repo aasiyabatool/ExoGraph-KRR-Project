@@ -1,0 +1,355 @@
+# =============================================================================
+# ExoGraph Ontology — Phase 1
+# File   : exograph.ttl
+# Format : Turtle (RDF 1.1)
+# Author : [Your Name]  |  Student ID: [Your ID]
+# Course : Knowledge Representation & Reasoning
+# Date   : November 2026
+#
+# Description:
+#   OWL 2 ontology for the ExoGraph project. Models the domain of exoplanetary
+#   science: planets, host stars, stellar systems, and discovery events.
+#   Includes class hierarchies, object/datatype properties, inverse properties,
+#   property chains, and SWRL-compatible annotation for habitable-zone rules
+#   that will be loaded by the OWL reasoner in Phase 2.
+# =============================================================================
+
+@prefix :        <http://exograph.org/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc:      <http://purl.org/dc/elements/1.1/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix swrl:    <http://www.w3.org/2003/11/swrl#> .
+@prefix swrlb:   <http://www.w3.org/2003/11/swrlb#> .
+
+# =============================================================================
+# Ontology Header
+# =============================================================================
+
+<http://exograph.org/ontology>
+    a owl:Ontology ;
+    dc:title        "ExoGraph Exoplanet Ontology" ;
+    dc:description  "OWL 2 ontology modelling exoplanets, host stars, planetary systems and discovery events, with habitable-zone inference rules." ;
+    dc:creator      "[Your Name]" ;
+    dc:date         "2026-11-14" ;
+    owl:versionInfo "1.0.0-phase1" .
+
+
+# =============================================================================
+# CLASS HIERARCHY
+# =============================================================================
+
+# ── Top-level classes ────────────────────────────────────────────────────────
+
+:CelestialBody
+    a owl:Class ;
+    rdfs:label   "Celestial Body" ;
+    rdfs:comment "Any physical body in the universe (planet, star, system)." .
+
+:Planet
+    a owl:Class ;
+    rdfs:subClassOf :CelestialBody ;
+    rdfs:label   "Planet" ;
+    rdfs:comment "A planet or planet-candidate orbiting a star outside our Solar System (exoplanet)." .
+
+:Star
+    a owl:Class ;
+    rdfs:subClassOf :CelestialBody ;
+    rdfs:label   "Star" ;
+    rdfs:comment "A stellar object that hosts one or more known exoplanets." .
+
+:PlanetarySystem
+    a owl:Class ;
+    rdfs:label   "Planetary System" ;
+    rdfs:comment "A stellar system comprising a host star and all catalogued planets." .
+
+:DiscoveryEvent
+    a owl:Class ;
+    rdfs:label   "Discovery Event" ;
+    rdfs:comment "The event of detecting an exoplanet: method, year, and reporting facility." .
+
+:Facility
+    a owl:Class ;
+    rdfs:label   "Facility" ;
+    rdfs:comment "A ground- or space-based observatory or mission that conducted the discovery." .
+
+:DiscoveryMethod
+    a owl:Class ;
+    rdfs:label   "Discovery Method" ;
+    rdfs:comment "The observational technique used (e.g. Transit, Radial Velocity)." .
+
+# ── Planet sub-classes ────────────────────────────────────────────────────────
+# Based on the NASA / Planetary Society size classification scheme.
+# Radius thresholds (in Earth radii, R⊕):
+#   Rocky / Terrestrial : R ≤ 1.6
+#   Super-Earth          : 1.6 < R ≤ 2.0  (sub-class of Rocky for rule purposes)
+#   Mini-Neptune         : 2.0 < R ≤ 3.5
+#   Neptune-like         : 3.5 < R ≤ 6.0
+#   Gas Giant            : R > 6.0
+
+:RockyPlanet
+    a owl:Class ;
+    rdfs:subClassOf :Planet ;
+    rdfs:label   "Rocky Planet" ;
+    rdfs:comment "A terrestrial (rocky) exoplanet with radius ≤ 1.6 R⊕." ;
+    skos:note    "Planets in this class are eligible for the PotentiallyHabitable inference rule." .
+
+:SuperEarth
+    a owl:Class ;
+    rdfs:subClassOf :RockyPlanet ;
+    rdfs:label   "Super-Earth" ;
+    rdfs:comment "A rocky planet with radius in (1.0, 1.6] R⊕ — larger than Earth but smaller than Neptune." .
+
+:MiniNeptune
+    a owl:Class ;
+    rdfs:subClassOf :Planet ;
+    rdfs:label   "Mini-Neptune" ;
+    rdfs:comment "A planet with radius in (1.6, 3.5] R⊕." .
+
+:NeptuneLike
+    a owl:Class ;
+    rdfs:subClassOf :Planet ;
+    rdfs:label   "Neptune-like Planet" ;
+    rdfs:comment "A planet with radius in (3.5, 6.0] R⊕." .
+
+:GasGiant
+    a owl:Class ;
+    rdfs:subClassOf :Planet ;
+    rdfs:label   "Gas Giant" ;
+    rdfs:comment "A planet with radius > 6.0 R⊕." .
+
+# ── Inferred class — populated by the reasoner, NOT the data loader ───────────
+
+:PotentiallyHabitable
+    a owl:Class ;
+    rdfs:subClassOf :Planet ;
+    rdfs:label   "Potentially Habitable Planet" ;
+    rdfs:comment "A planet inferred to be a habitability candidate: rocky-sized AND orbiting within its host star's computed habitable zone. This class is NEVER asserted in the raw data — it is derived by the habitable-zone rule." .
+
+# ── Star sub-classes (spectral type) ─────────────────────────────────────────
+
+:FTypeStar  a owl:Class ; rdfs:subClassOf :Star ; rdfs:label "F-type Star" .
+:GTypeStar  a owl:Class ; rdfs:subClassOf :Star ; rdfs:label "G-type Star" .
+:KTypeStar  a owl:Class ; rdfs:subClassOf :Star ; rdfs:label "K-type Star" .
+:MTypeStar  a owl:Class ; rdfs:subClassOf :Star ; rdfs:label "M-type Star" .
+
+
+# =============================================================================
+# OBJECT PROPERTIES
+# =============================================================================
+
+:orbitsAround
+    a owl:ObjectProperty ;
+    rdfs:domain  :Planet ;
+    rdfs:range   :Star ;
+    rdfs:label   "orbits around" ;
+    rdfs:comment "Links a planet to the star it orbits." .
+
+:isOrbitedBy
+    a owl:ObjectProperty ;
+    owl:inverseOf :orbitsAround ;
+    rdfs:domain  :Star ;
+    rdfs:range   :Planet ;
+    rdfs:label   "is orbited by" .
+
+:belongsToSystem
+    a owl:ObjectProperty ;
+    rdfs:domain  :Star ;
+    rdfs:range   :PlanetarySystem ;
+    rdfs:label   "belongs to system" ;
+    rdfs:comment "Links a star to the planetary system it anchors." .
+
+:hasPlanet
+    a owl:ObjectProperty ;
+    owl:inverseOf :belongsToSystem ;
+    rdfs:domain  :PlanetarySystem ;
+    rdfs:range   :Star ;
+    rdfs:label   "has star" .
+
+# Property chain: Planet → orbitsAround → Star → belongsToSystem → System
+:orbitsSameSystemAs
+    a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( :orbitsAround :belongsToSystem ) ;
+    rdfs:label   "orbits same system as (chain)" ;
+    rdfs:comment "Derived via property chain: connects a planet directly to its planetary system without an extra SPARQL hop." .
+
+:discoveredBy
+    a owl:ObjectProperty ;
+    rdfs:domain  :Planet ;
+    rdfs:range   :DiscoveryEvent ;
+    rdfs:label   "discovered by" ;
+    rdfs:comment "Links a planet to its discovery event record." .
+
+:usedMethod
+    a owl:ObjectProperty ;
+    rdfs:domain  :DiscoveryEvent ;
+    rdfs:range   :DiscoveryMethod ;
+    rdfs:label   "used method" .
+
+:conductedAt
+    a owl:ObjectProperty ;
+    rdfs:domain  :DiscoveryEvent ;
+    rdfs:range   :Facility ;
+    rdfs:label   "conducted at" .
+
+# Sub-property: discoveredViaTransit ⊑ discoveredBy (method-specific shortcut)
+:discoveredViaTransit
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf :discoveredBy ;
+    rdfs:label   "discovered via transit" .
+
+:hasSiblingPlanet
+    a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:domain  :Planet ;
+    rdfs:range   :Planet ;
+    rdfs:label   "has sibling planet" ;
+    rdfs:comment "Two planets are siblings if they orbit the same star. Symmetric." .
+
+
+# =============================================================================
+# DATATYPE PROPERTIES
+# =============================================================================
+
+# ── Planet properties ─────────────────────────────────────────────────────────
+
+:planetName
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Planet ;
+    rdfs:range   xsd:string ;
+    rdfs:label   "planet name" .
+
+:radiusEarth
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Planet ;
+    rdfs:range   xsd:float ;
+    rdfs:label   "planet radius (Earth radii)" .
+
+:massEarth
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Planet ;
+    rdfs:range   xsd:float ;
+    rdfs:label   "planet mass (Earth masses)" .
+
+:orbitalDistanceAU
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Planet ;
+    rdfs:range   xsd:float ;
+    rdfs:label   "semi-major axis (AU)" .
+
+:equilibriumTempK
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Planet ;
+    rdfs:range   xsd:float ;
+    rdfs:label   "equilibrium temperature (K)" .
+
+:discoveryYear
+    a owl:DatatypeProperty ;
+    rdfs:domain  :Planet ;
+    rdfs:range   xsd:integer ;
+    rdfs:label   "discovery year" .
+
+# ── Star properties ───────────────────────────────────────────────────────────
+
+:starName
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Star ;
+    rdfs:range   xsd:string ;
+    rdfs:label   "star name" .
+
+:stellarTempK
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Star ;
+    rdfs:range   xsd:float ;
+    rdfs:label   "stellar effective temperature (K)" .
+
+:spectralType
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Star ;
+    rdfs:range   xsd:string ;
+    rdfs:label   "spectral type" .
+
+:luminositySolar
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Star ;
+    rdfs:range   xsd:float ;
+    rdfs:label   "stellar luminosity (Solar units)" .
+
+# Habitable zone bounds — computed by the data-loading script from L*, then
+# stored as datatype values so SPARQL filters can compare :orbitalDistanceAU.
+:habitableZoneInnerAU
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Star ;
+    rdfs:range   xsd:float ;
+    rdfs:label   "habitable zone inner edge (AU)" ;
+    rdfs:comment "Computed as 0.95 * sqrt(L★ / 1.0) AU (Kopparapu et al. 2013 approximation)." .
+
+:habitableZoneOuterAU
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Star ;
+    rdfs:range   xsd:float ;
+    rdfs:label   "habitable zone outer edge (AU)" ;
+    rdfs:comment "Computed as 1.67 * sqrt(L★ / 1.0) AU (Kopparapu et al. 2013 approximation)." .
+
+# ── System property ───────────────────────────────────────────────────────────
+
+:systemName
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :PlanetarySystem ;
+    rdfs:range   xsd:string ;
+    rdfs:label   "system name" .
+
+:planetCount
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :PlanetarySystem ;
+    rdfs:range   xsd:integer ;
+    rdfs:label   "number of known planets in the system" .
+
+# ── Discovery properties ──────────────────────────────────────────────────────
+
+:methodName
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :DiscoveryMethod ;
+    rdfs:range   xsd:string ;
+    rdfs:label   "method name" .
+
+:facilityName
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :Facility ;
+    rdfs:range   xsd:string ;
+    rdfs:label   "facility name" .
+
+:discoveryYearEvent
+    a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain  :DiscoveryEvent ;
+    rdfs:range   xsd:integer ;
+    rdfs:label   "discovery year (on event node)" .
+
+
+# =============================================================================
+# SWRL RULE ANNOTATIONS
+# (Executed by the Python OWL-RL reasoner in Phase 2 via owlrl / RDFLib)
+#
+# Rule HZ-1 (Planet Type Classification):
+#   Planet(?p) ∧ radiusEarth(?p, ?r) ∧ swrlb:lessThanOrEqual(?r, 1.6)
+#     → RockyPlanet(?p)
+#
+# Rule HZ-2 (Habitable Zone Membership):
+#   RockyPlanet(?p)
+#   ∧ orbitsAround(?p, ?s)
+#   ∧ orbitalDistanceAU(?p, ?d)
+#   ∧ habitableZoneInnerAU(?s, ?inner)
+#   ∧ habitableZoneOuterAU(?s, ?outer)
+#   ∧ swrlb:greaterThanOrEqual(?d, ?inner)
+#   ∧ swrlb:lessThanOrEqual(?d, ?outer)
+#     → PotentiallyHabitable(?p)
+#
+# These rules are stored as rdfs:comment annotations here for documentation
+# and will be parsed by scripts/apply_rules.py at runtime.
+# =============================================================================
+
+:HabitableZoneRule
+    a owl:AnnotationProperty ;
+    rdfs:label   "Habitable Zone SWRL Rule" ;
+    rdfs:comment "RockyPlanet(?p) ∧ orbitsAround(?p,?s) ∧ orbitalDistanceAU(?p,?d) ∧ habitableZoneInnerAU(?s,?inner) ∧ habitableZoneOuterAU(?s,?outer) ∧ swrlb:greaterThanOrEqual(?d,?inner) ∧ swrlb:lessThanOrEqual(?d,?outer) → PotentiallyHabitable(?p)" .

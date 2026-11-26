@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:owl="http://www.w3.org/2002/07/owl#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+   xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+>
+  <rdf:Description rdf:about="http://exograph.org/ontology#spectralType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:label>spectral type</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#orbitalDistanceAU">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:label>semi-major axis (AU)</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology"/>
+    <dc:title>ExoGraph Exoplanet Ontology</dc:title>
+    <dc:description>OWL 2 ontology modelling exoplanets, host stars, planetary systems and discovery events, with habitable-zone inference rules.</dc:description>
+    <dc:creator>[Your Name]</dc:creator>
+    <dc:date>2026-11-14</dc:date>
+    <owl:versionInfo>1.0.0-phase1</owl:versionInfo>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#hasPlanet">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <owl:inverseOf rdf:resource="http://exograph.org/ontology#belongsToSystem"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#PlanetarySystem"/>
+    <rdfs:range rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:label>has star</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#FTypeStar">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:label>F-type Star</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#isOrbitedBy">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <owl:inverseOf rdf:resource="http://exograph.org/ontology#orbitsAround"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:range rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:label>is orbited by</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#GasGiant">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:label>Gas Giant</rdfs:label>
+    <rdfs:comment>A planet with radius &gt; 6.0 R⊕.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#conductedAt">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#DiscoveryEvent"/>
+    <rdfs:range rdf:resource="http://exograph.org/ontology#Facility"/>
+    <rdfs:label>conducted at</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#discoveredBy">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:range rdf:resource="http://exograph.org/ontology#DiscoveryEvent"/>
+    <rdfs:label>discovered by</rdfs:label>
+    <rdfs:comment>Links a planet to its discovery event record.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#planetCount">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#PlanetarySystem"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:label>number of known planets in the system</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#NeptuneLike">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:label>Neptune-like Planet</rdfs:label>
+    <rdfs:comment>A planet with radius in (3.5, 6.0] R⊕.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#CelestialBody">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Celestial Body</rdfs:label>
+    <rdfs:comment>Any physical body in the universe (planet, star, system).</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#orbitsSameSystemAs">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <owl:propertyChainAxiom rdf:nodeID="nc87e5b3ee39341599d7702952725e25ab1"/>
+    <rdfs:label>orbits same system as (chain)</rdfs:label>
+    <rdfs:comment>Derived via property chain: connects a planet directly to its planetary system without an extra SPARQL hop.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#hasSiblingPlanet">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:range rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:label>has sibling planet</rdfs:label>
+    <rdfs:comment>Two planets are siblings if they orbit the same star. Symmetric.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#methodName">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#DiscoveryMethod"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:label>method name</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#facilityName">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Facility"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:label>facility name</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#radiusEarth">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:label>planet radius (Earth radii)</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#belongsToSystem">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:range rdf:resource="http://exograph.org/ontology#PlanetarySystem"/>
+    <rdfs:label>belongs to system</rdfs:label>
+    <rdfs:comment>Links a star to the planetary system it anchors.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#habitableZoneInnerAU">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:label>habitable zone inner edge (AU)</rdfs:label>
+    <rdfs:comment>Computed as 0.95 * sqrt(L★ / 1.0) AU (Kopparapu et al. 2013 approximation).</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#luminositySolar">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:label>stellar luminosity (Solar units)</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#discoveryYearEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#DiscoveryEvent"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:label>discovery year (on event node)</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#GTypeStar">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:label>G-type Star</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#planetName">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:label>planet name</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#systemName">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#PlanetarySystem"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:label>system name</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#equilibriumTempK">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:label>equilibrium temperature (K)</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#habitableZoneOuterAU">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:label>habitable zone outer edge (AU)</rdfs:label>
+    <rdfs:comment>Computed as 1.67 * sqrt(L★ / 1.0) AU (Kopparapu et al. 2013 approximation).</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#discoveryYear">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:label>discovery year</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#discoveredViaTransit">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:subPropertyOf rdf:resource="http://exograph.org/ontology#discoveredBy"/>
+    <rdfs:label>discovered via transit</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#Planet">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#CelestialBody"/>
+    <rdfs:label>Planet</rdfs:label>
+    <rdfs:comment>A planet or planet-candidate orbiting a star outside our Solar System (exoplanet).</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#usedMethod">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#DiscoveryEvent"/>
+    <rdfs:range rdf:resource="http://exograph.org/ontology#DiscoveryMethod"/>
+    <rdfs:label>used method</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#orbitsAround">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:range rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:label>orbits around</rdfs:label>
+    <rdfs:comment>Links a planet to the star it orbits.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#massEarth">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:label>planet mass (Earth masses)</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#starName">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:label>star name</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#SuperEarth">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#RockyPlanet"/>
+    <rdfs:label>Super-Earth</rdfs:label>
+    <rdfs:comment>A rocky planet with radius in (1.0, 1.6] R⊕ — larger than Earth but smaller than Neptune.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#Facility">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Facility</rdfs:label>
+    <rdfs:comment>A ground- or space-based observatory or mission that conducted the discovery.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#PotentiallyHabitable">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:label>Potentially Habitable Planet</rdfs:label>
+    <rdfs:comment>A planet inferred to be a habitability candidate: rocky-sized AND orbiting within its host star's computed habitable zone. This class is NEVER asserted in the raw data — it is derived by the habitable-zone rule.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="nc87e5b3ee39341599d7702952725e25ab2">
+    <rdf:first rdf:resource="http://exograph.org/ontology#belongsToSystem"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#KTypeStar">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:label>K-type Star</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#Star">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#CelestialBody"/>
+    <rdfs:label>Star</rdfs:label>
+    <rdfs:comment>A stellar object that hosts one or more known exoplanets.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#RockyPlanet">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:label>Rocky Planet</rdfs:label>
+    <rdfs:comment>A terrestrial (rocky) exoplanet with radius ≤ 1.6 R⊕.</rdfs:comment>
+    <skos:note>Planets in this class are eligible for the PotentiallyHabitable inference rule.</skos:note>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#stellarTempK">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:domain rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    <rdfs:label>stellar effective temperature (K)</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#HabitableZoneRule">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+    <rdfs:label>Habitable Zone SWRL Rule</rdfs:label>
+    <rdfs:comment>RockyPlanet(?p) ∧ orbitsAround(?p,?s) ∧ orbitalDistanceAU(?p,?d) ∧ habitableZoneInnerAU(?s,?inner) ∧ habitableZoneOuterAU(?s,?outer) ∧ swrlb:greaterThanOrEqual(?d,?inner) ∧ swrlb:lessThanOrEqual(?d,?outer) → PotentiallyHabitable(?p)</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#DiscoveryMethod">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Discovery Method</rdfs:label>
+    <rdfs:comment>The observational technique used (e.g. Transit, Radial Velocity).</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#MTypeStar">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#Star"/>
+    <rdfs:label>M-type Star</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#DiscoveryEvent">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Discovery Event</rdfs:label>
+    <rdfs:comment>The event of detecting an exoplanet: method, year, and reporting facility.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#PlanetarySystem">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Planetary System</rdfs:label>
+    <rdfs:comment>A stellar system comprising a host star and all catalogued planets.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://exograph.org/ontology#MiniNeptune">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://exograph.org/ontology#Planet"/>
+    <rdfs:label>Mini-Neptune</rdfs:label>
+    <rdfs:comment>A planet with radius in (1.6, 3.5] R⊕.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="nc87e5b3ee39341599d7702952725e25ab1">
+    <rdf:first rdf:resource="http://exograph.org/ontology#orbitsAround"/>
+    <rdf:rest rdf:nodeID="nc87e5b3ee39341599d7702952725e25ab2"/>
+  </rdf:Description>
+</rdf:RDF>
