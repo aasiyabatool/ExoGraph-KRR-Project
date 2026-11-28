@@ -1,0 +1,167 @@
+# =============================================================================
+# ExoGraph SPARQL Query Library — Phase 1 (8 Core Evaluated Queries)
+# File   : sparql/queries.rq
+# Authors: Aasiya Batool (24i-0075), Iswa Khan (24i-0120), Maheen Irfan (24i-2519)
+# Course : Knowledge Representation & Reasoning (AI3001)
+# Note   : Cleaned for direct copy-pasting into GraphDB (NO trailing semicolons)
+# =============================================================================
+
+# =============================================================================
+# Query 1 (CQ-01): Multi-hop Sibling Planets and Discovery Context
+# "Which other planets orbit the same star as Kepler-186 b, and what discovery
+#  method and facility detected each?"
+# =============================================================================
+PREFIX exo: <http://exograph.org/ontology#>
+
+SELECT ?siblingName ?discoveryYear ?methodName ?facilityName
+WHERE {
+    ?target   exo:planetName       ?pname .
+    FILTER(STR(?pname) IN ("Kepler-186 b", "Kepler-186 f"))
+    ?target   exo:hasSiblingPlanet ?sibling .
+    ?sibling  exo:planetName       ?siblingName .
+    ?sibling  exo:discoveryYear    ?discoveryYear .
+    ?sibling  exo:discoveredBy     ?event .
+    ?event    exo:usedMethod       ?method .
+    ?event    exo:conductedAt      ?facility .
+    ?method   exo:methodName       ?methodName .
+    ?facility exo:facilityName     ?facilityName .
+}
+ORDER BY ?siblingName
+
+
+# =============================================================================
+# Query 2 (CQ-04): Habitable Zone Classification Inference
+# "Which planets are inferred to be PotentiallyHabitable candidates?"
+# =============================================================================
+PREFIX exo: <http://exograph.org/ontology#>
+
+SELECT ?planetName ?radiusEarth ?orbitalDistAU ?starName ?hzInner ?hzOuter ?stellarTemp
+WHERE {
+    ?p  a                        exo:PotentiallyHabitable ;
+        exo:planetName           ?planetName ;
+        exo:radiusEarth          ?radiusEarth ;
+        exo:orbitalDistanceAU    ?orbitalDistAU ;
+        exo:orbitsAround         ?s .
+    ?s  exo:starName             ?starName ;
+        exo:habitableZoneInnerAU ?hzInner ;
+        exo:habitableZoneOuterAU ?hzOuter ;
+        exo:stellarTempK         ?stellarTemp .
+}
+ORDER BY ?planetName
+
+
+# =============================================================================
+# Query 3 (CQ-07): Discovery Method Aggregation
+# "Which discovery methods have discovered the highest number of exoplanets?"
+# =============================================================================
+PREFIX exo: <http://exograph.org/ontology#>
+
+SELECT ?methodName (COUNT(DISTINCT ?p) AS ?planetCount)
+WHERE {
+    ?p      a                exo:Planet ;
+            exo:discoveredBy ?event .
+    ?event  exo:usedMethod   ?m .
+    ?m      exo:methodName   ?methodName .
+}
+GROUP BY ?methodName
+ORDER BY DESC(?planetCount)
+
+
+# =============================================================================
+# Query 4 (CQ-08): Top Discovery Facilities
+# "Which observational facilities or space missions have detected the most planets?"
+# =============================================================================
+PREFIX exo: <http://exograph.org/ontology#>
+
+SELECT ?facilityName (COUNT(DISTINCT ?p) AS ?planetCount)
+WHERE {
+    ?p      a                exo:Planet ;
+            exo:discoveredBy ?event .
+    ?event  exo:conductedAt  ?f .
+    ?f      exo:facilityName ?facilityName .
+}
+GROUP BY ?facilityName
+ORDER BY DESC(?planetCount)
+LIMIT 10
+
+
+# =============================================================================
+# Query 5 (CQ-09): Multi-Planet Planetary Systems
+# "Which planetary systems host the largest number of catalogued exoplanets?"
+# =============================================================================
+PREFIX exo: <http://exograph.org/ontology#>
+
+SELECT ?systemName (COUNT(DISTINCT ?p) AS ?planetCount)
+WHERE {
+    ?p    a                   exo:Planet ;
+          exo:orbitsAround    ?s .
+    ?s    exo:belongsToSystem ?sys .
+    ?sys  exo:systemName      ?systemName .
+}
+GROUP BY ?systemName
+HAVING (COUNT(DISTINCT ?p) >= 3)
+ORDER BY DESC(?planetCount)
+LIMIT 10
+
+
+# =============================================================================
+# Query 6 (CQ-02): Star Systems Hosting Both Rocky and Giant Planets
+# "Which stars host both a rocky planet and a gas giant or neptunian planet?"
+# =============================================================================
+PREFIX exo: <http://exograph.org/ontology#>
+
+SELECT DISTINCT ?starName ?rockyPlanetName ?giantPlanetName
+WHERE {
+    ?p1  a                 exo:RockyPlanet ;
+         exo:planetName    ?rockyPlanetName ;
+         exo:orbitsAround  ?s .
+    ?p2  a                 exo:Planet ;
+         exo:planetName    ?giantPlanetName ;
+         exo:orbitsAround  ?s .
+    ?s   exo:starName      ?starName .
+    
+    { ?p2 a exo:MiniNeptune } UNION { ?p2 a exo:NeptuneLike } UNION { ?p2 a exo:GasGiant }
+}
+ORDER BY ?starName
+LIMIT 10
+
+
+# =============================================================================
+# Query 7 (CQ-05): Rocky Planets in Host Star Habitable Zone Filter
+# "Which rocky planets orbit at semi-major axis between the star's inner and outer HZ bounds?"
+# =============================================================================
+PREFIX exo: <http://exograph.org/ontology#>
+
+SELECT ?planetName ?starName ?radius ?orbitalDist ?hzInner ?hzOuter
+WHERE {
+    ?p  a                      exo:RockyPlanet ;
+        exo:planetName         ?planetName ;
+        exo:radiusEarth        ?radius ;
+        exo:orbitalDistanceAU  ?orbitalDist ;
+        exo:orbitsAround       ?s .
+    ?s  exo:starName           ?starName ;
+        exo:habitableZoneInnerAU ?hzInner ;
+        exo:habitableZoneOuterAU ?hzOuter .
+    FILTER (?orbitalDist >= ?hzInner && ?orbitalDist <= ?hzOuter)
+}
+ORDER BY ?planetName
+
+
+# =============================================================================
+# Query 8 (CQ-10): Extreme Rocky Super-Earths
+# "Which Super-Earth planets have an equilibrium temperature above 1000 K?"
+# =============================================================================
+PREFIX exo: <http://exograph.org/ontology#>
+
+SELECT ?planetName ?radius ?equilibriumTemp ?starName
+WHERE {
+    ?p  a                    exo:SuperEarth ;
+        exo:planetName       ?planetName ;
+        exo:radiusEarth      ?radius ;
+        exo:equilibriumTempK ?equilibriumTemp ;
+        exo:orbitsAround     ?s .
+    ?s  exo:starName         ?starName .
+    FILTER (?equilibriumTemp > 1000.0)
+}
+ORDER BY DESC(?equilibriumTemp)
+LIMIT 10

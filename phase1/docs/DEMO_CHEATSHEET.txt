@@ -1,0 +1,36 @@
+# =============================================================================
+# GraphDB & Protégé Quick-Reference Demo Guide
+# Project: ExoGraph (AI3001 - KRR)
+# Team   : Aasiya Batool (24i-0075), Iswa Khan (24i-0120), Maheen Irfan (24i-2519)
+# =============================================================================
+
+FILES NEEDED:
+1. Ontology Schema:
+   - c:\Users\Aasiya\Desktop\KRR_Project\phase1\ontology\exograph.ttl
+   - c:\Users\Aasiya\Desktop\KRR_Project\phase1\ontology\exograph.owl (RDF/XML format)
+
+2. Complete Inferred Graph (With 12,584 triples & inferred facts):
+   - c:\Users\Aasiya\Desktop\KRR_Project\phase1\data\exoplanet_kg_inferred.ttl
+
+3. Base Raw Graph (Before inference, 12,297 triples):
+   - c:\Users\Aasiya\Desktop\KRR_Project\phase1\data\exoplanet_kg.ttl
+
+4. SPARQL Queries File:
+   - c:\Users\Aasiya\Desktop\KRR_Project\phase1\sparql\queries.rq
+
+-------------------------------------------------------------------------------
+KEY TALKING POINTS FOR REVIEW:
+1. Multi-hop traversal:
+   Planet -> orbitsAround -> Star -> belongsToSystem -> PlanetarySystem
+   Planet -> hasSiblingPlanet -> SiblingPlanet -> discoveredBy -> DiscoveryEvent -> Facility/Method
+
+2. 3 Inferred Facts:
+   a) GJ 1002 b is RockyPlanet (R = 1.030 <= 1.6 R_earth)
+   b) TOI-700 d, TRAPPIST-1 e, GJ 1002 b are PotentiallyHabitable (orbits inside computed HZ)
+   c) hasSiblingPlanet is Symmetric (bidirectional link between sibling worlds)
+
+3. Roles:
+   - Aasiya Batool (24i-0075): Ontology, Protégé modeling, SWRL annotations, verification suite.
+   - Iswa Khan (24i-0120): NASA TAP pipeline, data cleaning, HZ formula calculations.
+   - Maheen Irfan (24i-2519): SPARQL query development in GraphDB, rule application engine.
+-------------------------------------------------------------------------------
