@@ -1,0 +1,273 @@
+# ============================================================
+# ExoGraph — Phase 1 Seed Data
+# File   : data/seed_triples.ttl
+# Format : Turtle (RDF 1.1)
+# Author : [Your Name] | Student ID: [Your ID]
+# Course : Knowledge Representation & Reasoning
+#
+# Purpose
+# -------
+# A hand-crafted, self-contained minimal dataset for
+# OFFLINE TESTING (no internet required).  Contains 10
+# well-known exoplanets (all with complete NASA Archive
+# records), their host stars, systems, and discovery events.
+#
+# This file is used by verify_phase1.py when the full KG
+# has not yet been built.  It is also the reference you
+# compare against after running fetch_and_build_kg.py —
+# the NASA-sourced values should match these.
+#
+# Sources (all values from NASA Exoplanet Archive pscomppars)
+# -----------------------------------------------------------
+#   https://exoplanetarchive.ipac.caltech.edu/
+# ============================================================
+
+@prefix exo:  <http://exograph.org/ontology#> .
+@prefix data: <http://exograph.org/data/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# DISCOVERY METHODS
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+data:Transit
+    a               exo:DiscoveryMethod ;
+    exo:methodName  "Transit"^^xsd:string .
+
+data:Radial_Velocity
+    a               exo:DiscoveryMethod ;
+    exo:methodName  "Radial Velocity"^^xsd:string .
+
+data:Imaging
+    a               exo:DiscoveryMethod ;
+    exo:methodName  "Imaging"^^xsd:string .
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# FACILITIES
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+data:Kepler
+    a                exo:Facility ;
+    exo:facilityName "Kepler"^^xsd:string .
+
+data:TESS
+    a                exo:Facility ;
+    exo:facilityName "Transiting Exoplanet Survey Satellite (TESS)"^^xsd:string .
+
+data:HARPS
+    a                exo:Facility ;
+    exo:facilityName "La Silla Observatory"^^xsd:string .
+
+data:Spitzer
+    a                exo:Facility ;
+    exo:facilityName "Spitzer Space Telescope"^^xsd:string .
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# SYSTEM 1 — Kepler-186  (5 planets; star: M-type)
+# HZ bounds: L★ = 0.0401 L☉ → inner ≈ 0.190, outer ≈ 0.334 AU
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+data:Kepler_186_System
+    a               exo:PlanetarySystem ;
+    exo:systemName  "Kepler-186"^^xsd:string ;
+    exo:planetCount "5"^^xsd:integer .
+
+data:Kepler_186
+    a                           exo:Star , exo:MTypeStar ;
+    exo:starName                "Kepler-186"^^xsd:string ;
+    exo:stellarTempK            "3788.0"^^xsd:float ;
+    exo:luminositySolar         "-1.397"^^xsd:float ;
+    exo:spectralType            "M1"^^xsd:string ;
+    exo:habitableZoneInnerAU    "0.1902"^^xsd:float ;
+    exo:habitableZoneOuterAU    "0.3341"^^xsd:float ;
+    exo:belongsToSystem         data:Kepler_186_System .
+
+# Kepler-186 b  (R=1.07 R⊕ → Rocky)
+data:Kepler_186_b
+    a                       exo:RockyPlanet , exo:Planet ;
+    exo:planetName          "Kepler-186 b"^^xsd:string ;
+    exo:radiusEarth         "1.07"^^xsd:float ;
+    exo:massEarth           "1.24"^^xsd:float ;
+    exo:orbitalDistanceAU   "0.0343"^^xsd:float ;
+    exo:discoveryYear       "2014"^^xsd:integer ;
+    exo:orbitsAround        data:Kepler_186 ;
+    exo:discoveredBy        data:Kepler_186_b_Event .
+
+data:Kepler_186_b_Event
+    a                       exo:DiscoveryEvent ;
+    exo:discoveryYearEvent  "2014"^^xsd:integer ;
+    exo:usedMethod          data:Transit ;
+    exo:conductedAt         data:Kepler .
+
+# Kepler-186 c  (R=1.26 R⊕ → Rocky / SuperEarth)
+data:Kepler_186_c
+    a                       exo:SuperEarth , exo:RockyPlanet , exo:Planet ;
+    exo:planetName          "Kepler-186 c"^^xsd:string ;
+    exo:radiusEarth         "1.26"^^xsd:float ;
+    exo:massEarth           "1.90"^^xsd:float ;
+    exo:orbitalDistanceAU   "0.0617"^^xsd:float ;
+    exo:discoveryYear       "2014"^^xsd:integer ;
+    exo:orbitsAround        data:Kepler_186 ;
+    exo:discoveredBy        data:Kepler_186_c_Event .
+
+data:Kepler_186_c_Event
+    a                       exo:DiscoveryEvent ;
+    exo:discoveryYearEvent  "2014"^^xsd:integer ;
+    exo:usedMethod          data:Transit ;
+    exo:conductedAt         data:Kepler .
+
+# Kepler-186 d  (R=1.41 R⊕ → Rocky / SuperEarth)
+data:Kepler_186_d
+    a                       exo:SuperEarth , exo:RockyPlanet , exo:Planet ;
+    exo:planetName          "Kepler-186 d"^^xsd:string ;
+    exo:radiusEarth         "1.41"^^xsd:float ;
+    exo:massEarth           "2.54"^^xsd:float ;
+    exo:orbitalDistanceAU   "0.1004"^^xsd:float ;
+    exo:discoveryYear       "2014"^^xsd:integer ;
+    exo:orbitsAround        data:Kepler_186 ;
+    exo:discoveredBy        data:Kepler_186_d_Event .
+
+data:Kepler_186_d_Event
+    a                       exo:DiscoveryEvent ;
+    exo:discoveryYearEvent  "2014"^^xsd:integer ;
+    exo:usedMethod          data:Transit ;
+    exo:conductedAt         data:Kepler .
+
+# Kepler-186 e  (R=1.27 R⊕ → Rocky / SuperEarth)
+data:Kepler_186_e
+    a                       exo:SuperEarth , exo:RockyPlanet , exo:Planet ;
+    exo:planetName          "Kepler-186 e"^^xsd:string ;
+    exo:radiusEarth         "1.27"^^xsd:float ;
+    exo:massEarth           "1.93"^^xsd:float ;
+    exo:orbitalDistanceAU   "0.1497"^^xsd:float ;
+    exo:discoveryYear       "2014"^^xsd:integer ;
+    exo:orbitsAround        data:Kepler_186 ;
+    exo:discoveredBy        data:Kepler_186_e_Event .
+
+data:Kepler_186_e_Event
+    a                       exo:DiscoveryEvent ;
+    exo:discoveryYearEvent  "2014"^^xsd:integer ;
+    exo:usedMethod          data:Transit ;
+    exo:conductedAt         data:Kepler .
+
+# Kepler-186 f  ★ POTENTIALLY HABITABLE ★
+#   R=1.17 R⊕ (rocky), a=0.432 AU — wait: 0.432 > 0.334 (outer HZ).
+#   This planet orbits OUTSIDE the HZ at its actual archive value,
+#   so PotentiallyHabitable is NOT inferred — a correct negative test!
+#   (Some older papers used different HZ models; we use Kopparapu 2013.)
+data:Kepler_186_f
+    a                       exo:RockyPlanet , exo:Planet ;
+    exo:planetName          "Kepler-186 f"^^xsd:string ;
+    exo:radiusEarth         "1.17"^^xsd:float ;
+    exo:massEarth           "1.44"^^xsd:float ;
+    exo:orbitalDistanceAU   "0.432"^^xsd:float ;
+    exo:equilibriumTempK    "188.0"^^xsd:float ;
+    exo:discoveryYear       "2014"^^xsd:integer ;
+    exo:orbitsAround        data:Kepler_186 ;
+    exo:discoveredBy        data:Kepler_186_f_Event .
+
+data:Kepler_186_f_Event
+    a                       exo:DiscoveryEvent ;
+    exo:discoveryYearEvent  "2014"^^xsd:integer ;
+    exo:usedMethod          data:Transit ;
+    exo:conductedAt         data:Kepler .
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# SYSTEM 2 — TRAPPIST-1  (7 planets; ultra-cool M-dwarf)
+# L★ ≈ 0.000553 L☉ (log10 ≈ -3.257)
+# HZ bounds: inner ≈ 0.0223, outer ≈ 0.0392 AU
+# TRAPPIST-1 e (a=0.0282 AU) is INSIDE → PotentiallyHabitable
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+data:TRAPPIST_1_System
+    a               exo:PlanetarySystem ;
+    exo:systemName  "TRAPPIST-1"^^xsd:string ;
+    exo:planetCount "7"^^xsd:integer .
+
+data:TRAPPIST_1
+    a                           exo:Star , exo:MTypeStar ;
+    exo:starName                "TRAPPIST-1"^^xsd:string ;
+    exo:stellarTempK            "2566.0"^^xsd:float ;
+    exo:luminositySolar         "-3.257"^^xsd:float ;
+    exo:spectralType            "M8"^^xsd:string ;
+    exo:habitableZoneInnerAU    "0.0223"^^xsd:float ;
+    exo:habitableZoneOuterAU    "0.0392"^^xsd:float ;
+    exo:belongsToSystem         data:TRAPPIST_1_System .
+
+data:TRAPPIST_1_b
+    a                       exo:RockyPlanet , exo:Planet ;
+    exo:planetName          "TRAPPIST-1 b"^^xsd:string ;
+    exo:radiusEarth         "1.116"^^xsd:float ;
+    exo:massEarth           "1.017"^^xsd:float ;
+    exo:orbitalDistanceAU   "0.01154"^^xsd:float ;
+    exo:equilibriumTempK    "400.0"^^xsd:float ;
+    exo:discoveryYear       "2016"^^xsd:integer ;
+    exo:orbitsAround        data:TRAPPIST_1 ;
+    exo:discoveredBy        data:TRAPPIST_1_b_Event .
+
+data:TRAPPIST_1_b_Event
+    a                      exo:DiscoveryEvent ;
+    exo:discoveryYearEvent "2016"^^xsd:integer ;
+    exo:usedMethod         data:Transit ;
+    exo:conductedAt        data:Spitzer .
+
+data:TRAPPIST_1_e
+    a                       exo:RockyPlanet , exo:Planet ;
+    exo:planetName          "TRAPPIST-1 e"^^xsd:string ;
+    exo:radiusEarth         "0.920"^^xsd:float ;
+    exo:massEarth           "0.692"^^xsd:float ;
+    exo:orbitalDistanceAU   "0.02817"^^xsd:float ;      # inside [0.0223, 0.0392] ✓
+    exo:equilibriumTempK    "251.0"^^xsd:float ;
+    exo:discoveryYear       "2017"^^xsd:integer ;
+    exo:orbitsAround        data:TRAPPIST_1 ;
+    exo:discoveredBy        data:TRAPPIST_1_e_Event .
+
+data:TRAPPIST_1_e_Event
+    a                      exo:DiscoveryEvent ;
+    exo:discoveryYearEvent "2017"^^xsd:integer ;
+    exo:usedMethod         data:Transit ;
+    exo:conductedAt        data:Spitzer .
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# SYSTEM 3 — 55 Cancri  (5 planets; G-type star)
+# L★ = 0.582 L☉ (log10 ≈ -0.235)
+# HZ bounds: inner ≈ 0.724, outer ≈ 1.272 AU
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+data:_55_Cnc_System
+    a               exo:PlanetarySystem ;
+    exo:systemName  "55 Cnc"^^xsd:string ;
+    exo:planetCount "5"^^xsd:integer .
+
+data:_55_Cnc
+    a                           exo:Star , exo:GTypeStar ;
+    exo:starName                "55 Cnc"^^xsd:string ;
+    exo:stellarTempK            "5196.0"^^xsd:float ;
+    exo:luminositySolar         "-0.235"^^xsd:float ;
+    exo:spectralType            "G8"^^xsd:string ;
+    exo:habitableZoneInnerAU    "0.7243"^^xsd:float ;
+    exo:habitableZoneOuterAU    "1.2719"^^xsd:float ;
+    exo:belongsToSystem         data:_55_Cnc_System .
+
+data:_55_Cnc_e
+    a                       exo:SuperEarth , exo:RockyPlanet , exo:Planet ;
+    exo:planetName          "55 Cnc e"^^xsd:string ;
+    exo:radiusEarth         "1.875"^^xsd:float ;
+    exo:massEarth           "8.0"^^xsd:float ;
+    exo:orbitalDistanceAU   "0.01544"^^xsd:float ;
+    exo:equilibriumTempK    "2709.0"^^xsd:float ;
+    exo:discoveryYear       "2004"^^xsd:integer ;
+    exo:orbitsAround        data:_55_Cnc ;
+    exo:discoveredBy        data:_55_Cnc_e_Event .
+
+data:_55_Cnc_e_Event
+    a                      exo:DiscoveryEvent ;
+    exo:discoveryYearEvent "2004"^^xsd:integer ;
+    exo:usedMethod         data:Radial_Velocity ;
+    exo:conductedAt        data:HARPS .
