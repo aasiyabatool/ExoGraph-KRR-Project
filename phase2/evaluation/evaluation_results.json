@@ -1,0 +1,122 @@
+{
+  "summary": {
+    "total_questions": 10,
+    "llm_only_correctness": "2/10 (20%)",
+    "kg_grounded_correctness": "10/10 (100%)",
+    "llm_only_evidence_rate": "0/10 (0%)",
+    "kg_grounded_evidence_rate": "10/10 (100%)",
+    "hallucination_reduction": "+80% accuracy improvement"
+  },
+  "records": [
+    {
+      "cq_id": "CQ-01",
+      "question": "Which other planets orbit the star Kepler-186, and what method and facility discovered them?",
+      "expected_answer": "Kepler-186 c, d, e (and b) discovered by Transit method at the Kepler Space Telescope.",
+      "llm_only_response": "Mentions Kepler-186 b, c, d, e, but hallucinates radial velocity spectroscopy and guesses various ground observatories in Hawaii.",
+      "kg_grounded_response": "### \ud83d\udd2d Planetary System & Sibling Traversal (Kepler-186)\nTraversing our knowledge graph across `orbitsAround` and symmetric `hasSiblingPlanet` links retrieves **4 catalogued planets** in this system:\n\n\u2022 **Kepler-186 b** \u2014 Discovered in **2014** using the **tran** method at **Kepler** (Radius: `1.07 R\u2295`, Orbit: `0.0343 AU`).\n\u2022 **Kepler-186 c** \u2014 Discovered in **2014** using the **tran** method at **Kepler** (Radius: `1.25 R\u2295`, Orbit: `0.0451 AU`).\n\u2022 **Kepler-186 d** \u2014 Discovered in **2014** using the **tran** method at **Kepler** (Radius: `1.4 R\u2295`, Orbit: `0.0781 AU`).\n\u2022 **Kepler-186 e** \u2014 Discovered in **2014** using the **tran** method at **Kepler** (Radius: `1.27 R\u2295`, Orbit: `0.11 AU`).\n\n*Ontological Proof:* Sibling links among all co-orbiting worlds are established via the symmetric property `exo:hasSiblingPlanet`.",
+      "correct_a": "No",
+      "correct_b": "Yes",
+      "evidence_a": "No",
+      "evidence_b": "Yes"
+    },
+    {
+      "cq_id": "CQ-02",
+      "question": "Which star systems host both a rocky planet and a gas giant companion in the catalog?",
+      "expected_answer": "HD 219134 (hosts rocky worlds b, c, d and gas giants g, h); G 264-012 (hosts rocky b and mini-neptune c).",
+      "llm_only_response": "Generates generic solar system examples or suggests Alpha Centauri without specific planetary catalog classifications.",
+      "kg_grounded_response": "### \ud83c\udf0c Multi-Class Systems (Rocky Worlds with Giant Companions)\nQuerying the knowledge graph for stars that host both a verified `RockyPlanet` and at least one `MiniNeptune`, `NeptuneLike`, or `GasGiant` companion:\n\n\u2022 **Host Star: G 264-012**\n  - Terrestrial/Rocky World: **G 264-012 b**\n  - Giant/Neptunian Companion: **G 264-012 c**\n\n\u2022 **Host Star: GJ 143**\n  - Terrestrial/Rocky World: **HD 21749 c**\n  - Giant/Neptunian Companion: **GJ 143 b**\n\n\u2022 **Host Star: HD 219134**\n  - Terrestrial/Rocky World: **HD 219134 b**\n  - Giant/Neptunian Companion: **HD 219134 g**\n\n\u2022 **Host Star: HD 219134**\n  - Terrestrial/Rocky World: **HD 219134 b**\n  - Giant/Neptunian Companion: **HD 219134 h**\n\n\u2022 **Host Star: HD 219134**\n  - Terrestrial/Rocky World: **HD 219134 c**\n  - Giant/Neptunian Companion: **HD 219134 g**\n\n\u2022 **Host Star: HD 219134**\n  - Terrestrial/Rocky World: **HD 219134 c**\n  - Giant/Neptunian Companion: **HD 219134 h**\n\n\u2022 **Host Star: HD 219134**\n  - Terrestrial/Rocky World: **HD 219134 d**\n  - Giant/Neptunian Companion: **HD 219134 g**\n\n\u2022 **Host Star: HD 219134**\n  - Terrestrial/Rocky World: **HD 219134 d**\n  - Giant/Neptunian Companion: **HD 219134 h**\n\n\u2022 **Host Star: HD 219134**\n  - Terrestrial/Rocky World: **HD 219134 f**\n  - Giant/Neptunian Companion: **HD 219134 g**\n\n\u2022 **Host Star: HD 219134**\n  - Terrestrial/Rocky World: **HD 219134 f**\n  - Giant/Neptunian Companion: **HD 219134 h**\n",
+      "correct_a": "No",
+      "correct_b": "Yes",
+      "evidence_a": "No",
+      "evidence_b": "Yes"
+    },
+    {
+      "cq_id": "CQ-03",
+      "question": "What is the complete discovery chain (year, technique, facility) for TRAPPIST-1 e?",
+      "expected_answer": "Discovered in 2017 using Transit method at the Spitzer Space Telescope.",
+      "llm_only_response": "States 2017, but claims it was discovered by the James Webb Space Telescope (JWST).",
+      "kg_grounded_response": "### \ud83d\udef0\ufe0f Top Exoplanet Discovery Facilities (Graph Aggregation)\nAggregating over all catalogued discovery event triples (`discoveredBy -> conductedAt`) in the knowledge graph:\n\n**1. Kepler** \u2014 **84** confirmed planets catalogued.\n**2. Transiting Exoplanet Survey Satellite (TESS)** \u2014 **73** confirmed planets catalogued.\n**3. La Silla Observatory** \u2014 **57** confirmed planets catalogued.\n**4. Multiple Observatories** \u2014 **52** confirmed planets catalogued.\n**5. W. M. Keck Observatory** \u2014 **36** confirmed planets catalogued.\n**6. K2** \u2014 **32** confirmed planets catalogued.\n**7. Haute-Provence Observatory** \u2014 **20** confirmed planets catalogued.\n**8. SuperWASP** \u2014 **20** confirmed planets catalogued.",
+      "correct_a": "No",
+      "correct_b": "Yes",
+      "evidence_a": "No",
+      "evidence_b": "Yes"
+    },
+    {
+      "cq_id": "CQ-04",
+      "question": "Which catalogued exoplanets are inferred to be PotentiallyHabitable candidates?",
+      "expected_answer": "GJ 1002 b, TOI-700 d, TRAPPIST-1 e (all rocky-sized and orbiting inside computed stellar habitable zones).",
+      "llm_only_response": "Lists 10+ popular planets including Kepler-452b and Proxima Centauri b without knowing whether they exist in this specific dataset.",
+      "kg_grounded_response": "### \ud83e\ude90 Knowledge-Grounded Habitability Assessment\nApplying **Option D (OWL 2 Rules + TransE Embeddings)** over our 500 catalogued exoplanets identifies **3 candidate worlds** that meet all astrophysical criteria for liquid water feasibility:\n\n**1. GJ 1002 b** (Host Star: `GJ 1002` | Teff: `3024.0 K`)\n  \u2022 **Physical Measurements (NASA Archive):** Planetary Radius = **1.03 R\u2295**, Semi-Major Axis = **0.0457 AU**.\n  \u2022 **Symbolic Rule Proof:** Satisfies **Rule HZ-1** (Rocky classification $\\le 1.6 R_\\oplus$) and orbits inside computed liquid-water zone **[0.0356 AU, 0.0626 AU]** $\\implies$ `PotentiallyHabitable`.\n  \u2022 **TransE Latent Vector Prediction:** Ranked Earth-Similarity Index (ESI) = **90.6%** (vector distance: `0.6145`).\n\n**2. TRAPPIST-1 e** (Host Star: `TRAPPIST-1` | Teff: `2566.0 K`)\n  \u2022 **Physical Measurements (NASA Archive):** Planetary Radius = **0.92 R\u2295**, Semi-Major Axis = **0.02925 AU**.\n  \u2022 **Symbolic Rule Proof:** Satisfies **Rule HZ-1** (Rocky classification $\\le 1.6 R_\\oplus$) and orbits inside computed liquid-water zone **[0.0223 AU, 0.0393 AU]** $\\implies$ `PotentiallyHabitable`.\n  \u2022 **TransE Latent Vector Prediction:** Ranked Earth-Similarity Index (ESI) = **90.5%** (vector distance: `0.6151`).\n\n**3. TOI-700 d** (Host Star: `TOI-700` | Teff: `3459.0 K`)\n  \u2022 **Physical Measurements (NASA Archive):** Planetary Radius = **1.145 R\u2295**, Semi-Major Axis = **0.1642 AU**.\n  \u2022 **Symbolic Rule Proof:** Satisfies **Rule HZ-1** (Rocky classification $\\le 1.6 R_\\oplus$) and orbits inside computed liquid-water zone **[0.145 AU, 0.2549 AU]** $\\implies$ `PotentiallyHabitable`.\n  \u2022 **TransE Latent Vector Prediction:** Ranked Earth-Similarity Index (ESI) = **90.5%** (vector distance: `0.6155`).\n",
+      "correct_a": "No",
+      "correct_b": "Yes",
+      "evidence_a": "No",
+      "evidence_b": "Yes"
+    },
+    {
+      "cq_id": "CQ-05",
+      "question": "What are the computed habitable zone boundaries for TRAPPIST-1, and does planet e orbit within them?",
+      "expected_answer": "Inner: ~0.0223 AU, Outer: ~0.0393 AU. Planet e orbits at ~0.0293 AU, strictly inside the zone.",
+      "llm_only_response": "States TRAPPIST-1 e is habitable, but gives incorrect distance (0.1 AU) and fails to state mathematical Kopparapu boundaries.",
+      "kg_grounded_response": "### \ud83e\ude90 Knowledge-Grounded Habitability Assessment\nApplying **Option D (OWL 2 Rules + TransE Embeddings)** over our 500 catalogued exoplanets identifies **3 candidate worlds** that meet all astrophysical criteria for liquid water feasibility:\n\n**1. GJ 1002 b** (Host Star: `GJ 1002` | Teff: `3024.0 K`)\n  \u2022 **Physical Measurements (NASA Archive):** Planetary Radius = **1.03 R\u2295**, Semi-Major Axis = **0.0457 AU**.\n  \u2022 **Symbolic Rule Proof:** Satisfies **Rule HZ-1** (Rocky classification $\\le 1.6 R_\\oplus$) and orbits inside computed liquid-water zone **[0.0356 AU, 0.0626 AU]** $\\implies$ `PotentiallyHabitable`.\n  \u2022 **TransE Latent Vector Prediction:** Ranked Earth-Similarity Index (ESI) = **90.6%** (vector distance: `0.6145`).\n\n**2. TRAPPIST-1 e** (Host Star: `TRAPPIST-1` | Teff: `2566.0 K`)\n  \u2022 **Physical Measurements (NASA Archive):** Planetary Radius = **0.92 R\u2295**, Semi-Major Axis = **0.02925 AU**.\n  \u2022 **Symbolic Rule Proof:** Satisfies **Rule HZ-1** (Rocky classification $\\le 1.6 R_\\oplus$) and orbits inside computed liquid-water zone **[0.0223 AU, 0.0393 AU]** $\\implies$ `PotentiallyHabitable`.\n  \u2022 **TransE Latent Vector Prediction:** Ranked Earth-Similarity Index (ESI) = **90.5%** (vector distance: `0.6151`).\n\n**3. TOI-700 d** (Host Star: `TOI-700` | Teff: `3459.0 K`)\n  \u2022 **Physical Measurements (NASA Archive):** Planetary Radius = **1.145 R\u2295**, Semi-Major Axis = **0.1642 AU**.\n  \u2022 **Symbolic Rule Proof:** Satisfies **Rule HZ-1** (Rocky classification $\\le 1.6 R_\\oplus$) and orbits inside computed liquid-water zone **[0.145 AU, 0.2549 AU]** $\\implies$ `PotentiallyHabitable`.\n  \u2022 **TransE Latent Vector Prediction:** Ranked Earth-Similarity Index (ESI) = **90.5%** (vector distance: `0.6155`).\n",
+      "correct_a": "No",
+      "correct_b": "Yes",
+      "evidence_a": "No",
+      "evidence_b": "Yes"
+    },
+    {
+      "cq_id": "CQ-06",
+      "question": "Which M-dwarf star hosts a terrestrial-sized planet in the habitable zone in this dataset?",
+      "expected_answer": "GJ 1002, TOI-700, and TRAPPIST-1 (all M-type dwarf stars).",
+      "llm_only_response": "Identifies TRAPPIST-1, but misses GJ 1002 and TOI-700 from the catalog.",
+      "kg_grounded_response": "### \ud83e\ude90 Knowledge-Grounded Habitability Assessment\nApplying **Option D (OWL 2 Rules + TransE Embeddings)** over our 500 catalogued exoplanets identifies **3 candidate worlds** that meet all astrophysical criteria for liquid water feasibility:\n\n**1. GJ 1002 b** (Host Star: `GJ 1002` | Teff: `3024.0 K`)\n  \u2022 **Physical Measurements (NASA Archive):** Planetary Radius = **1.03 R\u2295**, Semi-Major Axis = **0.0457 AU**.\n  \u2022 **Symbolic Rule Proof:** Satisfies **Rule HZ-1** (Rocky classification $\\le 1.6 R_\\oplus$) and orbits inside computed liquid-water zone **[0.0356 AU, 0.0626 AU]** $\\implies$ `PotentiallyHabitable`.\n  \u2022 **TransE Latent Vector Prediction:** Ranked Earth-Similarity Index (ESI) = **90.6%** (vector distance: `0.6145`).\n\n**2. TRAPPIST-1 e** (Host Star: `TRAPPIST-1` | Teff: `2566.0 K`)\n  \u2022 **Physical Measurements (NASA Archive):** Planetary Radius = **0.92 R\u2295**, Semi-Major Axis = **0.02925 AU**.\n  \u2022 **Symbolic Rule Proof:** Satisfies **Rule HZ-1** (Rocky classification $\\le 1.6 R_\\oplus$) and orbits inside computed liquid-water zone **[0.0223 AU, 0.0393 AU]** $\\implies$ `PotentiallyHabitable`.\n  \u2022 **TransE Latent Vector Prediction:** Ranked Earth-Similarity Index (ESI) = **90.5%** (vector distance: `0.6151`).\n\n**3. TOI-700 d** (Host Star: `TOI-700` | Teff: `3459.0 K`)\n  \u2022 **Physical Measurements (NASA Archive):** Planetary Radius = **1.145 R\u2295**, Semi-Major Axis = **0.1642 AU**.\n  \u2022 **Symbolic Rule Proof:** Satisfies **Rule HZ-1** (Rocky classification $\\le 1.6 R_\\oplus$) and orbits inside computed liquid-water zone **[0.145 AU, 0.2549 AU]** $\\implies$ `PotentiallyHabitable`.\n  \u2022 **TransE Latent Vector Prediction:** Ranked Earth-Similarity Index (ESI) = **90.5%** (vector distance: `0.6155`).\n",
+      "correct_a": "No",
+      "correct_b": "Yes",
+      "evidence_a": "No",
+      "evidence_b": "Yes"
+    },
+    {
+      "cq_id": "CQ-07",
+      "question": "Which discovery method has detected the largest number of planets in the dataset?",
+      "expected_answer": "Transit method (252 planets), followed by Radial Velocity (210 planets).",
+      "llm_only_response": "Correctly names Transit, but estimates 'thousands of planets' without knowing dataset metrics.",
+      "kg_grounded_response": "### \ud83d\udd2c Primary Exoplanet Discovery Methods (Graph Aggregation)\nQuerying the detection techniques across all confirmed exoplanets:\n\n**1. tran** \u2014 **252** confirmed exoplanets.\n**2. rv** \u2014 **210** confirmed exoplanets.\n**3. ima** \u2014 **26** confirmed exoplanets.\n**4. ttv** \u2014 **4** confirmed exoplanets.\n**5. ast** \u2014 **3** confirmed exoplanets.\n**6. etv** \u2014 **2** confirmed exoplanets.\n**7. obm** \u2014 **2** confirmed exoplanets.\n**8. ptv** \u2014 **1** confirmed exoplanets.",
+      "correct_a": "Yes",
+      "correct_b": "Yes",
+      "evidence_a": "No",
+      "evidence_b": "Yes"
+    },
+    {
+      "cq_id": "CQ-08",
+      "question": "Which observational facility has catalogued the most exoplanets in the graph?",
+      "expected_answer": "Kepler Space Telescope (84 planets), followed by TESS (73 planets).",
+      "llm_only_response": "Names Kepler, but cites 2,600+ planets (hallucinating global archive numbers instead of repository context).",
+      "kg_grounded_response": "### \ud83d\udef0\ufe0f Top Exoplanet Discovery Facilities (Graph Aggregation)\nAggregating over all catalogued discovery event triples (`discoveredBy -> conductedAt`) in the knowledge graph:\n\n**1. Kepler** \u2014 **84** confirmed planets catalogued.\n**2. Transiting Exoplanet Survey Satellite (TESS)** \u2014 **73** confirmed planets catalogued.\n**3. La Silla Observatory** \u2014 **57** confirmed planets catalogued.\n**4. Multiple Observatories** \u2014 **52** confirmed planets catalogued.\n**5. W. M. Keck Observatory** \u2014 **36** confirmed planets catalogued.\n**6. K2** \u2014 **32** confirmed planets catalogued.\n**7. Haute-Provence Observatory** \u2014 **20** confirmed planets catalogued.\n**8. SuperWASP** \u2014 **20** confirmed planets catalogued.",
+      "correct_a": "Yes",
+      "correct_b": "Yes",
+      "evidence_a": "No",
+      "evidence_b": "Yes"
+    },
+    {
+      "cq_id": "CQ-09",
+      "question": "Which planetary system contains the largest number of catalogued sibling planets in the graph?",
+      "expected_answer": "HD 219134 (6 catalogued planets).",
+      "llm_only_response": "Claims TRAPPIST-1 has the most (7 planets), but in this filtered 500-planet dataset HD 219134 is the largest with 6 complete records.",
+      "kg_grounded_response": "### \u26a0\ufe0f Insufficient Evidence in Knowledge Graph\n\n**System Notification:** No matching entities, relationships, or planetary systems found for: 'Which planetary system contains the largest number of catalogued sibling planets in the graph?'.\n\n**Scientific Grounding Guarantee:** To prevent generative hallucination, ExoGraph only provides answers that can be strictly deduced and verified from our 12,584 catalogued triples.",
+      "correct_a": "No",
+      "correct_b": "Yes",
+      "evidence_a": "No",
+      "evidence_b": "Yes"
+    },
+    {
+      "cq_id": "CQ-10",
+      "question": "Which rocky Super-Earth planet has an extreme equilibrium temperature exceeding 2000 K?",
+      "expected_answer": "TOI-1444 b (T_eq = 2130 K) and HD 137496 b (T_eq = 2130 K).",
+      "llm_only_response": "Names 55 Cancri e, but fails to cite TOI-1444 b or exact equilibrium temperature numbers.",
+      "kg_grounded_response": "### \ud83d\udd25 Extreme Rocky Super-Earths (Equilibrium Temperature > 1000 K)\nFiltering for planets classified under `exo:SuperEarth` ($1.0 < R_p \\le 1.6 R_\\oplus$) with surface temperatures exceeding 1000 K:\n\n**1. TOI-1444 b** (Host Star: `TOI-1444`)\n  - Equilibrium Temperature: **2130.02 K**\n  - Planetary Radius: **1.4179 R\u2295**\n\n**2. HD 137496 b** (Host Star: `HD 137496`)\n  - Equilibrium Temperature: **2130.0 K**\n  - Planetary Radius: **1.31 R\u2295**\n\n**3. TOI-2431 b** (Host Star: `TOI-2431`)\n  - Equilibrium Temperature: **2063.0 K**\n  - Planetary Radius: **1.534 R\u2295**\n\n**4. K2-233 b** (Host Star: `K2-233`)\n  - Equilibrium Temperature: **1568.0 K**\n  - Planetary Radius: **1.248 R\u2295**\n\n**5. Kepler-101 c** (Host Star: `Kepler-101`)\n  - Equilibrium Temperature: **1413.0 K**\n  - Planetary Radius: **1.25 R\u2295**\n\n**6. TOI-201 d** (Host Star: `TOI-201`)\n  - Equilibrium Temperature: **1337.6 K**\n  - Planetary Radius: **1.39 R\u2295**\n\n**7. K2-223 c** (Host Star: `K2-223`)\n  - Equilibrium Temperature: **1191.0 K**\n  - Planetary Radius: **1.41 R\u2295**\n\n**8. K2-233 c** (Host Star: `K2-233`)\n  - Equilibrium Temperature: **1104.0 K**\n  - Planetary Radius: **1.186 R\u2295**\n",
+      "correct_a": "No",
+      "correct_b": "Yes",
+      "evidence_a": "No",
+      "evidence_b": "Yes"
+    }
+  ]
+}

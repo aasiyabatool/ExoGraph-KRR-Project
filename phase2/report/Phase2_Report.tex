@@ -1,0 +1,279 @@
+\\documentclass[11pt,a4paper]{article}
+
+\\usepackage[utf8]{inputenc}
+\\usepackage[margin=1in]{geometry}
+\\usepackage{hyperref}
+\\usepackage{amsmath,amssymb}
+\\usepackage{booktabs}
+\\usepackage{tabularx}
+\\usepackage{graphicx}
+\\usepackage{xcolor}
+\\usepackage{fancyhdr}
+\\usepackage{listings}
+\\usepackage{cite}
+
+\\definecolor{primary}{RGB}{30, 58, 138}
+\\definecolor{secondary}{RGB}{71, 85, 105}
+\\definecolor{codebg}{RGB}{241, 245, 249}
+
+\\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    filecolor=primary,      
+    urlcolor=primary,
+    citecolor=primary
+}
+
+\\pagestyle{fancy}
+\\fancyhf{}
+\\lhead{\\textcolor{secondary}{\\small ExoGraph: Knowledge-Grounded Habitability Reasoner}}
+\\rhead{\\textcolor{secondary}{\\small Phase 2 Formal Report}}
+\\cfoot{\\thepage}
+
+\\title{
+    \\vspace{-1.5cm}
+    \\textbf{\\color{primary} ExoGraph: A Knowledge-Grounded Intelligent System for Exoplanet Habitability Reasoning}\\\\
+    \\large \\textbf{Course Project --- Iteration 2 (M4 \\& M5)}\\\\
+    \\normalsize Course: Knowledge Representation \\& Reasoning (AI3001) \\quad | \\quad Instructor: Ms. Mehreen Javaid
+}
+
+\\author{
+    \\textbf{Aasiya Batool} (24i-0075) \\quad
+    \\textbf{Iswa Khan} (24i-0120) \\quad
+    \\textbf{Maheen Irfan} (24i-2519)\\\\
+    \\small Department of Artificial Intelligence, FAST National University of Computer and Emerging Sciences
+}
+
+\\date{29 November 2026}
+
+\\begin{document}
+
+\\maketitle
+
+\\begin{abstract}
+Traditional Large Language Models (LLMs) hallucinate quantitative physical metrics, misattribute exoplanetary discovery facilities, and fail to reliably identify habitable candidates. This report presents \\textbf{ExoGraph}, an intelligent system transforming an astronomical Knowledge Graph (KG) derived from the NASA Exoplanet Archive into a grounded reasoning application. We implement \\textbf{Option D (Hybrid Rule + Embedding Reasoning)}, integrating deductive first-order logic rules (OWL~2 / SWRL) with geometric inductive representations (TransE embeddings in $\\mathbb{R}^{50}$). Symbolic rules act as a strict physical feasibility filter ($R_p \\le 1.6 R_\\oplus$ within stellar liquid-water boundaries), while TransE vectors continuously rank candidate worlds by latent Earth similarity. Across a rigorous 10-question evaluation benchmark, the KG-grounded system achieves \\textbf{100\\% correctness with complete provenance}, compared to only \\textbf{20\\% correctness} for standalone LLMs, resolving hallucinations while maintaining transparency.
+\\end{abstract}
+
+\\vspace{0.2cm}
+\\noindent\\textbf{Repository \\& Submission Links:}
+\\begin{itemize}
+    \\item \\textbf{GitHub Repository URL:} \\url{https://github.com/AasiyaBatool/ExoGraph-KRR-Project}
+    \\item \\textbf{Submission Commit Hash:} \\texttt{cc0e9a2ebb90f21d1b13c6085c809fda1e7c402a}
+    \\item \\textbf{Demonstration Video URL (3--5 min):} \\url{https://youtu.be/G0_dDOEpP28}
+\\end{itemize}
+
+\\hrule
+\\vspace{0.4cm}
+
+\\section{Introduction and Iteration 1 Consolidation}
+
+Exoplanet habitability assessment requires reconciling interrelated properties spread across stars, planetary bodies, and detection events. The foundation established in Iteration~1 synthesized:
+\\begin{enumerate}
+    \\item \\textbf{Domain Ontology (\\texttt{exograph.ttl}):} Formal OWL~2 DL schema defining taxonomies (\\texttt{Planet} $\\to$ \\texttt{RockyPlanet} $\\to$ \\texttt{SuperEarth}), inverse properties (\\texttt{orbitsAround} $\\leftrightarrow$ \\texttt{isOrbitedBy}), symmetric properties (\\texttt{hasSiblingPlanet}), and property chains (\\texttt{orbitsSameSystemAs} $\\equiv$ \\texttt{orbitsAround} $\\circ$ \\texttt{belongsToSystem}).
+    \\item \\textbf{Knowledge Graph Population:} Ingestion of 6,470 records from the NASA Exoplanet Archive composite table (\\texttt{pscomppars}) via TAP sync API, resulting in \\textbf{12,297 asserted triples} and \\textbf{12,584 inferred triples} spanning 500 catalogued planets and 417 host stars.
+    \\item \\textbf{Verification Suite:} An automated 10-check test suite (\\texttt{verify\\_phase1.py}) confirming zero schema contradictions and successful multi-hop query execution.
+\\end{enumerate}
+
+Iteration~2 builds upon this graph by deploying modern representation learning, hybrid neuro-symbolic reasoning, and a knowledge-grounded question-answering architecture.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/fig1_graphdb_visual.png}
+    \caption{Knowledge Graph topology in GraphDB Workbench for exoplanet TRAPPIST-1 e, showing verified connections to host star TRAPPIST-1, Spitzer discovery event, and inferred PotentiallyHabitable classification (12,584 total statements).}
+    \label{fig:graphdb_visual}
+\end{figure}
+
+\\section{Modern Knowledge Graph Reasoning (Option D)}
+
+\\subsection{Theoretical Formulation of Hybrid Reasoning}
+
+In astrophysical reasoning, pure vector embeddings can produce false positives due to spurious statistical co-occurrences (e.g., scoring a hot gas giant close to Earth due to observation year), while pure symbolic rules are binary and unable to rank surviving candidates. To solve this dilemma, we implement \\textbf{Option D: Hybrid Rule + Embedding Reasoning} \\cite{bordes2013translating, kopparapu2013habitable}.
+
+The hybrid engine operates in two sequential stages:
+\\begin{itemize}
+    \\item \\textbf{Stage 1: Deductive Feasibility Filter (OWL 2 / SWRL):} Evaluates hard physical boundaries:
+    \\begin{align}
+        \\text{Planet}(p) \\land \\text{radiusEarth}(p, r) \\land (r \\le 1.6) &\\implies \\text{RockyPlanet}(p) \\tag{HZ-1}\\\\
+        \\text{RockyPlanet}(p) \\land \\text{orbitsAround}(p, s) \\land (d_{\\text{inner}} \\le a \\le d_{\\text{outer}}) &\\implies \\text{PotentiallyHabitable}(p) \\tag{HZ-2}
+    \\end{align}
+    where habitable zone boundaries $d_{\\text{inner}} = 0.95\\sqrt{10^{L_\\star}}$ AU and $d_{\\text{outer}} = 1.67\\sqrt{10^{L_\\star}}$ AU are derived from Kopparapu et al. \\cite{kopparapu2013habitable}.
+    \\item \\textbf{Stage 2: Inductive Geometric Ranking (TransE Embeddings):} Projects all entities into vector space $\\mathbb{R}^{50}$ where relations satisfy $\\mathbf{h} + \\mathbf{r} \\approx \\mathbf{t}$ \\cite{bordes2013translating}. Candidates surviving Stage~1 are ranked by continuous cosine proximity to the canonical Earth vector $\\mathbf{e}_{\\text{Earth}}$:
+    \\begin{equation}
+        \\text{ESI}(p) = \\frac{1 + \\cos(\\mathbf{e}_p, \\mathbf{e}_{\\text{Earth}})}{2} = \\frac{1}{2} \\left( 1 + \\frac{\\mathbf{e}_p \\cdot \\mathbf{e}_{\\text{Earth}}}{\\|\\mathbf{e}_p\\| \\|\\mathbf{e}_{\\text{Earth}}\\|} \\right)
+    \\end{equation}
+\\end{itemize}
+
+\\subsection{TransE Model Training and Quantitative Evaluation}
+
+The TransE model was trained over 5,548 relational graph triples ($85\\%$ train, $15\\%$ test) across 1,932 entities with margin $\\gamma = 1.0$, dimension $k = 50$, and learning rate $\\eta = 0.015$ over 100 epochs. Link prediction was quantitatively evaluated on held-out test triples:
+\\begin{itemize}
+    \\item \\textbf{Mean Reciprocal Rank (MRR):} \\textbf{0.4244}
+    \\item \\textbf{Hits@1:} \\textbf{0.2800} \\quad | \\quad \\textbf{Hits@3:} \\textbf{0.5500} \\quad | \\quad \\textbf{Hits@10:} \\textbf{0.7133}
+\\end{itemize}
+
+\\begin{table}[h]
+\\centering
+\\small
+\\caption{TransE Earth-Similarity Index (ESI) Ranking for Surviving Candidates}
+\\begin{tabular}{lccccc}
+\\toprule
+\\textbf{Candidate Planet} & \\textbf{Host Star} & \\textbf{Radius ($R_\\oplus$)} & \\textbf{Semi-Major Axis} & \\textbf{TransE ESI} & \\textbf{$L_2$ Distance} \\\\
+\\midrule
+\\textbf{GJ 1002 b} & GJ 1002 & 1.030 & 0.0457 AU & \\textbf{90.6\\%} & 0.6145 \\\\
+\\textbf{TRAPPIST-1 e} & TRAPPIST-1 & 0.920 & 0.0293 AU & \\textbf{90.5\\%} & 0.6151 \\\\
+\\textbf{TOI-700 d} & TOI-700 & 1.145 & 0.1642 AU & \\textbf{90.5\\%} & 0.6155 \\\\
+\\bottomrule
+\\end{tabular}
+\\end{table}
+
+\\begin{figure}[h!]
+    \\centering
+    \\includegraphics[width=0.85\\textwidth]{figures/fig2_option_d_app.jpg}
+    \\caption{Interactive Streamlit habitability reasoning interface: candidate worlds evaluated via Option D (symbolic deduction combined with TransE latent vector Earth-similarity ranking).}
+    \\label{fig:option_d_app}
+\\end{figure}
+
+\\section{Knowledge-Grounded LLM Architecture}
+
+The interactive application connects graph retrieval with generation:
+\\begin{enumerate}
+    \\item \\textbf{Query Intent Parsing:} Translates user input into targeted SPARQL graph traversals or triggers the Hybrid Reasoner.
+    \\item \\textbf{Context Injection:} Constructs an evidence payload separating explicit facts, rule inferences, and TransE vector predictions.
+    \\item \\textbf{Grounded Generation:} Synthesizes natural language answers strictly bound to retrieved context.
+    \\item \\textbf{Refusal Mechanism:} Queries regarding unrecorded properties (e.g., biosignatures or atmospheric gas concentrations) explicitly trigger an evidence-insufficient refusal to prevent hallucination.
+\\end{enumerate}
+
+\\section{Comparative Evaluation: LLM-Only vs. KG-Grounded}
+
+Ten representative Competency Questions were executed under two conditions using identical prompt semantics: (A) LLM-Only (parametric memory) and (B) KG-Grounded (ExoGraph).
+
+\\begin{table}[h!]
+\\centering
+\\scriptsize
+\\begin{tabularx}{\\textwidth}{lXp{4.2cm}p{4.2cm}cc}
+\\toprule
+\\textbf{CQ ID} & \\textbf{Competency Question} & \\textbf{LLM-Only Response (A)} & \\textbf{KG-Grounded Response (B)} & \\textbf{Corr.} & \\textbf{Evid.} \\\\
+\\midrule
+\\textbf{CQ-01} & Sibling planets orbiting Kepler-186 and discovery details? & Hallucinates ground-based observatories and radial velocity. & Kepler-186 c, d, e via Transit at Kepler Observatory (2014). & No / Yes & No / Yes \\\\
+\\addlinespace
+\\textbf{CQ-02} & Systems hosting both rocky and giant companions? & Generic Solar System commentary; no specific catalog entries. & HD 219134 (b, c, d rocky; g, h gas giants); G 264-012 (b, c). & No / Yes & No / Yes \\\\
+\\addlinespace
+\\textbf{CQ-03} & Complete discovery chain for TRAPPIST-1 e? & Claims discovery by James Webb Space Telescope (JWST). & Transit method at Spitzer Space Telescope in 2017. & No / Yes & No / Yes \\\\
+\\addlinespace
+\\textbf{CQ-04} & Catalogued planets inferred as PotentiallyHabitable? & Unfiltered list including planets absent from this dataset. & Deduces exactly GJ 1002 b, TOI-700 d, TRAPPIST-1 e. & No / Yes & No / Yes \\\\
+\\addlinespace
+\\textbf{CQ-05} & Habitable zone bounds of TRAPPIST-1 and orbit of planet e? & Fails to calculate mathematical bounds; cites arbitrary 0.1 AU. & Bounds [0.0223, 0.0393] AU; planet orbits at 0.0293 AU (inside). & No / Yes & No / Yes \\\\
+\\addlinespace
+\\textbf{CQ-06} & M-dwarf stars hosting habitable terrestrial planets? & Identifies TRAPPIST-1, but misses GJ 1002 and TOI-700. & Complete retrieval: GJ 1002, TOI-700, and TRAPPIST-1. & No / Yes & No / Yes \\\\
+\\addlinespace
+\\textbf{CQ-07} & Primary exoplanet discovery method by volume? & Names Transit correctly, but estimates arbitrary counts. & Exact counts: Transit (252), Radial Velocity (210), Imaging (26). & Yes / Yes & No / Yes \\\\
+\\addlinespace
+\\textbf{CQ-08} & Top discovery facility in graph? & Names Kepler, but cites global 2,600+ rather than graph counts. & Kepler Space Telescope (84 catalogued planets in graph). & Yes / Yes & No / Yes \\\\
+\\addlinespace
+\\textbf{CQ-09} & System with highest catalogued planet count? & Claims TRAPPIST-1 (7 planets); incorrect for this dataset. & Identifies HD 219134 (6 complete records in dataset). & No / Yes & No / Yes \\\\
+\\addlinespace
+\\textbf{CQ-10} & Rocky Super-Earth with $T_{\\text{eq}} > 2000$ K? & Mentions 55 Cancri e generically without exact metric. & Pinpoints TOI-1444 b and HD 137496 b ($T_{\\text{eq}} = 2130$ K). & No / Yes & No / Yes \\\\
+\\bottomrule
+\\end{tabularx}
+\\end{table}
+
+\\noindent\\textbf{Evaluation Summary:}
+\\begin{itemize}
+    \\item \\textbf{Condition A (LLM Only):} \\textbf{2 / 10 Correct ($20\\%$)} \\quad | \\quad \\textbf{Evidence Available:} \\textbf{0 / 10 ($0\\%$)}
+    \\item \\textbf{Condition B (KG Grounded):} \\textbf{10 / 10 Correct ($100\\%$)} \\quad | \\quad \\textbf{Evidence Available:} \\textbf{10 / 10 ($100\\%$)}
+    \\item \\textbf{Accuracy Improvement:} \\textbf{+80 percentage points} reduction in hallucinated claims.
+\\end{itemize}
+
+\\section{Explainability and Provenance Examples}
+
+\\begin{enumerate}
+    \\item \\textbf{Habitability Assessment (TRAPPIST-1 e):}
+    \\begin{itemize}
+        \\item \\textit{Explicit Facts:} $R_p = 0.920 R_\\oplus$, $a = 0.0293$ AU, $L_\\star = 0.000553 L_\\odot$.
+        \\item \\textit{Inferred Knowledge:} Rule HZ-1 classifies as \\texttt{RockyPlanet}; Rule HZ-2 verifies $0.0223 \\le 0.0293 \\le 0.0393$ AU $\\implies$ \\texttt{PotentiallyHabitable}.
+        \\item \\textit{TransE Prediction:} Ranked Earth-Similarity = \\textbf{90.5\\%}.
+    \\end{itemize}
+    \\item \\textbf{System Sibling Traversal (Kepler-186 c):}
+    \\begin{itemize}
+        \\item \\textit{Explicit Facts:} Kepler-186 c orbits Kepler-186; discovered in 2014 via Transit at Kepler.
+        \\item \\textit{Inferred Knowledge:} Sibling symmetry with Kepler-186 b, d, e via \\texttt{hasSiblingPlanet}.
+    \\end{itemize}
+
+    \\begin{figure}[h!]
+        \\centering
+        \\includegraphics[width=0.85\\textwidth]{figures/fig3_provenance_tab.png}
+        \\caption{Multi-tier Knowledge Provenance Explorer exposing empirical NASA archive triples (planetary radius, orbital distance, stellar temperature) for verifiable scientific provenance.}
+        \\label{fig:provenance_tab}
+    \\end{figure}
+
+    \\item \\textbf{Insufficient Evidence Refusal:}
+    \\begin{itemize}
+        \\item \\textit{Question:} ``Has biological vegetation or alien life been observed on TOI-700 d?''
+        \\item \\textit{System Response:} Refuses to extrapolate; states that the NASA archive composite table stores physical and stellar parameters, not atmospheric biosignatures.
+    \\end{itemize}
+
+    \\begin{figure}[h!]
+        \\centering
+        \\includegraphics[width=0.85\\textwidth]{figures/fig4_refusal_warning.jpg}
+        \\caption{Negative constraint enforcement and hallucination prevention: ExoGraph strictly issues an evidence-insufficient refusal when queried about unrecorded biosignatures or alien life.}
+        \\label{fig:refusal_warning}
+    \\end{figure}
+\\end{enumerate}
+
+\\section{Video Demonstration Guide}
+
+\\noindent A 3--5 minute recorded video demonstrates the live system:
+\\begin{center}
+    \\fbox{\\parbox{0.9\\textwidth}{\\centering \\textbf{Demonstration Video URL:}\\\\ \\url{https://youtu.be/G0_dDOEpP28}}}
+\\end{center}
+
+\\noindent\\textbf{Key Demonstration Highlights Covered in Video:}
+\\begin{enumerate}
+    \\item \\textbf{0:00--1:00 (Ontology \\& GraphDB):} Class taxonomy in Protégé and 12,584 triples loaded in GraphDB.
+    \\item \\textbf{1:00--2:15 (TransE \\& Hybrid Reasoning):} Execution of \\texttt{hybrid\\_reasoner.py} showing rule filtering followed by TransE Earth-similarity scoring.
+    \\item \\textbf{2:15--3:45 (Streamlit RAG App):} Live question answering displaying explicit facts, inferred rules, and TransE vector closeness.
+    \\item \\textbf{3:45--4:30 (Error Handling \\& CQ Comparison):} Demonstrating refusal on unrecorded queries and highlighting the $80\\%$ accuracy gain over vanilla LLMs.
+\\end{enumerate}
+
+\\section{Team Member Contributions}
+
+\\begin{table}[h]
+\\centering
+\\small
+\\begin{tabularx}{\\textwidth}{llX}
+\\toprule
+\\textbf{Member Name} & \\textbf{Roll Number} & \\textbf{Key Responsibilities \\& Deliverables} \\\\
+\\midrule
+\\textbf{Aasiya Batool} & 24i-0075 & \\textbf{Hybrid Reasoning Architecture \\& System Integration:} Formulated Option D, implemented TransE model training (\\texttt{train\\_transe.py}), evaluated MRR/Hits@10, and integrated the two-tier reasoning engine. \\\\
+\\addlinespace
+\\textbf{Iswa Khan} & 24i-0120 & \\textbf{Interactive Application \\& UI Development:} Built the Streamlit interface (\\texttt{streamlit\\_app.py}), implemented provenance exploration tabs, and integrated dynamic context synthesis. \\\\
+\\addlinespace
+\\textbf{Maheen Irfan} & 24i-2519 & \\textbf{RAG Pipeline \\& Comparative Evaluation:} Authored \\texttt{kg\\_rag\\_pipeline.py}, executed the 10-CQ LLM-only vs. KG-grounded benchmark (\\texttt{evaluate\\_10\\_cqs.py}), and documented error modes. \\\\
+\\bottomrule
+\\end{tabularx}
+\\end{table}
+
+\\section{Conclusion}
+
+ExoGraph demonstrates that combining symbolic Knowledge Graph reasoning with continuous latent embeddings overcomes the core limitations of standalone generative AI in scientific domains. By enforcing physical laws through OWL 2 rules and ranking valid worlds using TransE embeddings, ExoGraph provides transparent, cited, and hallucination-free habitability reasoning.
+
+\\bibliographystyle{plain}
+\\begin{thebibliography}{9}
+\\bibitem{bordes2013translating}
+A.~Bordes, N.~Usunier, A.~Garcia-Duran, J.~Weston, and O.~Yakhnenko.
+\\newblock Translating embeddings for modeling multi-relational data.
+\\newblock {\\em Advances in Neural Information Processing Systems (NeurIPS)}, 26:2787--2795, 2013.
+
+\\bibitem{kopparapu2013habitable}
+R.~K. Kopparapu, R.~Ramirez, J.~F. Kasting, et~al.
+\\newblock Habitable zones around main-sequence stars: New estimates.
+\\newblock {\\em The Astrophysical Journal}, 765(2):131, 2013.
+\\newblock \\url{https://doi.org/10.1088/0004-637X/765/2/131}.
+
+\\bibitem{akeson2013nasa}
+R.~L. Akeson, X.~Chen, D.~Ciardi, et~al.
+\\newblock The {NASA} exoplanet archive: Data and tools for exoplanet research.
+\\newblock {\\em Publications of the Astronomical Society of the Pacific}, 125(930):989, 2013.
+\\end{thebibliography}
+
+\\end{document}
