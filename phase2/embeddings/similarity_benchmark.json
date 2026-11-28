@@ -1,0 +1,36 @@
+{
+  "metrics": {
+    "mrr": 0.42438760484216437,
+    "hits": {
+      "Hits@1": 0.28,
+      "Hits@3": 0.55,
+      "Hits@10": 0.7133333333333334
+    }
+  },
+  "candidates": [
+    {
+      "planet": "TRAPPIST 1 e",
+      "uri": "http://exograph.org/data/TRAPPIST_1_e",
+      "cosine_similarity": 0.810816594240554,
+      "l2_distance": 0.6151152817946074
+    },
+    {
+      "planet": "TOI 700 d",
+      "uri": "http://exograph.org/data/TOI_700_d",
+      "cosine_similarity": 0.8105905709647268,
+      "l2_distance": 0.6154826207533123
+    },
+    {
+      "planet": "GJ 1002 b",
+      "uri": "http://exograph.org/data/GJ_1002_b",
+      "cosine_similarity": 0.8111833900912067,
+      "l2_distance": 0.6145186882391948
+    },
+    {
+      "planet": "Kepler 186 b",
+      "uri": "http://exograph.org/data/Kepler_186_b",
+      "cosine_similarity": 0.7111337433630885,
+      "l2_distance": 0.7600871738501812
+    }
+  ]
+}
