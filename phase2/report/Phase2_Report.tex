@@ -58,7 +58,7 @@ Traditional Large Language Models (LLMs) hallucinate quantitative physical metri
 \\noindent\\textbf{Repository \\& Submission Links:}
 \\begin{itemize}
     \\item \\textbf{GitHub Repository URL:} \\url{https://github.com/AasiyaBatool/ExoGraph-KRR-Project}
-    \\item \\textbf{Submission Commit Hash:} \\texttt{cc0e9a2ebb90f21d1b13c6085c809fda1e7c402a}
+    \\item \\textbf{Submission Commit Hash:} \\texttt{48f7bd75246a79b90872400d54f04bf38e5163e1}
     \\item \\textbf{Demonstration Video URL (3--5 min):} \\url{https://youtu.be/G0_dDOEpP28}
 \\end{itemize}
 
@@ -75,6 +75,13 @@ Exoplanet habitability assessment requires reconciling interrelated properties s
 \\end{enumerate}
 
 Iteration~2 builds upon this graph by deploying modern representation learning, hybrid neuro-symbolic reasoning, and a knowledge-grounded question-answering architecture.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/fig5_protege_ontology.png}
+    \caption{Formal OWL 2 DL class taxonomy and subsumption hierarchy loaded in Protégé 5.}
+    \label{fig:protege_ontology}
+\end{figure}
 
 \begin{figure}[h!]
     \centering
@@ -125,6 +132,13 @@ The TransE model was trained over 5,548 relational graph triples ($85\\%$ train,
 \\bottomrule
 \\end{tabular}
 \\end{table}
+
+\\begin{figure}[h!]
+    \\centering
+    \\includegraphics[width=0.85\\textwidth]{figures/fig7_hybrid_reasoner_terminal.png}
+    \\caption{Live terminal execution of Option D hybrid reasoner: physical rule deduction and TransE vector ranking.}
+    \\label{fig:hybrid_reasoner_terminal}
+\\end{figure}
 
 \\begin{figure}[h!]
     \\centering
@@ -183,6 +197,13 @@ Ten representative Competency Questions were executed under two conditions using
     \\item \\textbf{Condition B (KG Grounded):} \\textbf{10 / 10 Correct ($100\\%$)} \\quad | \\quad \\textbf{Evidence Available:} \\textbf{10 / 10 ($100\\%$)}
     \\item \\textbf{Accuracy Improvement:} \\textbf{+80 percentage points} reduction in hallucinated claims.
 \\end{itemize}
+
+\\begin{figure}[h!]
+    \\centering
+    \\includegraphics[width=0.85\\textwidth]{figures/fig6_graphdb_sparql.jpg}
+    \\caption{Live execution of Multi-Hop SPARQL query in GraphDB Workbench retrieving Kepler-186 sibling planets and discovery events.}
+    \\label{fig:graphdb_sparql}
+\\end{figure}
 
 \\section{Explainability and Provenance Examples}
 
