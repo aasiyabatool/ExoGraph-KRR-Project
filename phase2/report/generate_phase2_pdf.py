@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 phase2/report/generate_phase2_pdf.py
-Generates the comprehensive Phase 2 project report PDF with all 7 demo-aligned figures and untouched tables.
+Generates the comprehensive Phase 2 project report PDF with full-width, un-stretched figures and untouched tables.
 """
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import (
@@ -84,7 +84,7 @@ def build_pdf():
     h1_style = ParagraphStyle(
         'H1', parent=styles['Heading1'],
         fontName='Helvetica-Bold', fontSize=12, leading=16,
-        textColor=navy, spaceBefore=10, spaceAfter=5,
+        textColor=navy, spaceBefore=9, spaceAfter=5,
         keepWithNext=True
     )
     body_style = ParagraphStyle(
@@ -94,7 +94,7 @@ def build_pdf():
     )
     caption_style = ParagraphStyle(
         'Caption', parent=styles['Normal'],
-        fontName='Helvetica-Oblique', fontSize=7, leading=9.5,
+        fontName='Helvetica-Oblique', fontSize=8, leading=11,
         textColor=colors.HexColor("#334155"), alignment=1
     )
     table_cell = ParagraphStyle(
@@ -108,7 +108,9 @@ def build_pdf():
         textColor=colors.white
     )
 
-    def make_figure_card(img_path, caption_text, width=244, height=130):
+    # Helper function: strictly preserves aspect ratio (1024 / 544 = 1.88235294) with zero stretching
+    def make_figure_block(img_path, caption_text, width=400):
+        height = round(width / (1024.0 / 544.0), 2)
         img = RLImage(str(img_path), width=width, height=height)
         caption = Paragraph(caption_text, caption_style)
         card = Table([[img], [caption]], colWidths=[width])
@@ -116,9 +118,9 @@ def build_pdf():
             ('ALIGN', (0,0), (-1,-1), 'CENTER'),
             ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
             ('TOPPADDING', (0,0), (-1,0), 2),
-            ('BOTTOMPADDING', (0,0), (-1,0), 2),
-            ('TOPPADDING', (0,1), (-1,1), 3),
-            ('BOTTOMPADDING', (0,1), (-1,1), 3),
+            ('BOTTOMPADDING', (0,0), (-1,0), 3),
+            ('TOPPADDING', (0,1), (-1,1), 4),
+            ('BOTTOMPADDING', (0,1), (-1,1), 4),
             ('LEFTPADDING', (0,0), (-1,-1), 2),
             ('RIGHTPADDING', (0,0), (-1,-1), 2),
             ('BOX', (0,0), (-1,-1), 0.75, colors.HexColor("#CBD5E1")),
@@ -126,25 +128,9 @@ def build_pdf():
         ]))
         return card
 
-    def make_two_figures_row(img_path1, caption1, img_path2, caption2, col_width=250, img_width=244, img_height=130):
-        card1 = make_figure_card(img_path1, caption1, width=img_width, height=img_height)
-        card2 = make_figure_card(img_path2, caption2, width=img_width, height=img_height)
-        row_table = Table([[card1, card2]], colWidths=[col_width, col_width])
-        row_table.setStyle(TableStyle([
-            ('ALIGN', (0,0), (-1,-1), 'CENTER'),
-            ('VALIGN', (0,0), (-1,-1), 'TOP'),
-            ('LEFTPADDING', (0,0), (-1,-1), 0),
-            ('RIGHTPADDING', (0,0), (-1,-1), 0),
-            ('TOPPADDING', (0,0), (-1,-1), 0),
-            ('BOTTOMPADDING', (0,0), (-1,-1), 0),
-        ]))
-        return row_table
-
     story = []
 
-    # =========================================================================
-    # PAGE 1: Title, Meta, Links, Section 1 & Figures 1 & 2 (Protégé & GraphDB)
-    # =========================================================================
+    # Title Block
     story.append(Paragraph("ExoGraph: A Knowledge-Grounded Intelligent System for Exoplanet Habitability Reasoning", title_style))
     story.append(Paragraph("Phase 2 Final Project Submission Report — Modules M4 (Intelligent Reasoning) & M5 (KG-Grounded AI)", subtitle_style))
     story.append(HRFlowable(width="100%", thickness=1.5, color=navy, spaceBefore=0, spaceAfter=6))
@@ -196,20 +182,16 @@ def build_pdf():
     ))
     story.append(Spacer(1, 4))
 
-    # Side-by-Side: Figure 1 (Protégé T-Box) + Figure 2 (GraphDB A-Box)
-    fig1_2_row = make_two_figures_row(
+    # Figure 1: Protégé Class Taxonomy (Stacked full width, zero stretching)
+    fig1 = make_figure_block(
         fig_dir / "fig5_protege_ontology.png",
-        "<b>Figure 1:</b> Formal OWL 2 DL class taxonomy and subsumption hierarchy in Protégé.",
-        fig_dir / "fig1_graphdb_visual.png",
-        "<b>Figure 2:</b> Knowledge Graph topology in GraphDB Workbench for TRAPPIST-1 e (12,584 statements).",
-        col_width=250, img_width=244, img_height=130
+        "<b>Figure 1:</b> Formal OWL 2 DL class taxonomy and subsumption hierarchy loaded in Protégé 5.",
+        width=390
     )
-    story.append(fig1_2_row)
-    story.append(PageBreak())
+    story.append(fig1)
+    story.append(Spacer(1, 8))
 
-    # =========================================================================
-    # PAGE 2: Section 2 (Option D Reasoning), Candidate Table, Figures 3 & 4
-    # =========================================================================
+    # 2. Modern KG Reasoning (Option D)
     story.append(Paragraph("2. Modern Knowledge Graph Reasoning: Option D (Hybrid Rule + Embedding)", h1_style))
     story.append(Paragraph(
         "<b>Architecture:</b> Real habitability assessment is inherently two-tiered. "
@@ -246,20 +228,34 @@ def build_pdf():
     story.append(cand_table)
     story.append(Spacer(1, 6))
 
-    # Side-by-Side: Figure 3 (Terminal Execution) + Figure 4 (Streamlit UI)
-    fig3_4_row = make_two_figures_row(
-        fig_dir / "fig7_hybrid_reasoner_terminal.png",
-        "<b>Figure 3:</b> Terminal execution of hybrid reasoner showing rule deduction and TransE ranking.",
-        fig_dir / "fig2_option_d_app.jpg",
-        "<b>Figure 4:</b> Interactive Streamlit habitability reasoning interface synthesizing Option D evidence.",
-        col_width=250, img_width=244, img_height=130
+    # Figure 2: GraphDB Visual Graph (Stacked full width, zero stretching)
+    fig2 = make_figure_block(
+        fig_dir / "fig1_graphdb_visual.png",
+        "<b>Figure 2:</b> Knowledge Graph topology in GraphDB Workbench for exoplanet TRAPPIST-1 e, showing verified links to host star TRAPPIST-1, Spitzer discovery event, and inferred PotentiallyHabitable classification (12,584 statements).",
+        width=400
     )
-    story.append(fig3_4_row)
-    story.append(PageBreak())
+    story.append(fig2)
+    story.append(Spacer(1, 8))
 
-    # =========================================================================
-    # PAGE 3: Section 3 (10 CQ Evaluation Table), Summary Stats, Figure 5 (SPARQL)
-    # =========================================================================
+    # Figure 3: Terminal Reasoning Execution (Stacked full width, zero stretching)
+    fig3 = make_figure_block(
+        fig_dir / "fig7_hybrid_reasoner_terminal.png",
+        "<b>Figure 3:</b> Live terminal execution of Option D hybrid reasoner: Rule-based physical filtering followed by TransE vector ranking.",
+        width=400
+    )
+    story.append(fig3)
+    story.append(Spacer(1, 8))
+
+    # Figure 4: Streamlit UI (Stacked full width, zero stretching)
+    fig4 = make_figure_block(
+        fig_dir / "fig2_option_d_app.jpg",
+        "<b>Figure 4:</b> Interactive Streamlit habitability reasoning interface: candidate worlds evaluated via Option D (symbolic deduction + TransE latent vector Earth-similarity ranking).",
+        width=400
+    )
+    story.append(fig4)
+    story.append(Spacer(1, 8))
+
+    # 3. 10 CQ Comparative Evaluation
     story.append(Paragraph("3. LLM-Only vs. KG-Grounded Comparative Evaluation (10 CQs)", h1_style))
     story.append(Paragraph("Ten competency questions were evaluated across (A) LLM-Only and (B) KG-Grounded conditions using the mandated rubric format:", body_style))
     story.append(Spacer(1, 3))
@@ -353,18 +349,16 @@ def build_pdf():
     ))
     story.append(Spacer(1, 4))
 
-    # Figure 5: GraphDB Multi-Hop SPARQL Query Execution
-    fig5 = make_figure_card(
+    # Figure 5: GraphDB Multi-Hop SPARQL Query Execution (Stacked full width, zero stretching)
+    fig5 = make_figure_block(
         fig_dir / "fig6_graphdb_sparql.jpg",
         "<b>Figure 5:</b> Live execution of Multi-Hop SPARQL query in GraphDB Workbench retrieving Kepler-186 sibling planets and discovery events.",
-        width=460, height=140
+        width=400
     )
     story.append(fig5)
-    story.append(PageBreak())
+    story.append(Spacer(1, 8))
 
-    # =========================================================================
-    # PAGE 4: Section 4 (Explainability & Provenance), Figures 6 & 7
-    # =========================================================================
+    # 4. Explainability and Provenance
     story.append(Paragraph("4. Explainability and Provenance (3 Detailed Examples)", h1_style))
     story.append(Paragraph(
         "<b>Example 1 (Habitability Deduction for TRAPPIST-1 e):</b><br/>"
@@ -373,32 +367,39 @@ def build_pdf():
         "• <i>TransE Prediction:</i> TransE cosine similarity to Earth = 90.5% (vector distance = 0.6151).<br/>"
         "<b>Example 2 (Multi-hop Sibling Traversal for Kepler-186 c):</b><br/>"
         "• <i>Explicit Knowledge:</i> Orbits Kepler-186; discovered 2014 via Transit at Kepler Space Telescope.<br/>"
-        "• <i>Inferred Knowledge:</i> Sibling relationship to Kepler-186 b, d, e deduced via symmetric property <code>hasSiblingPlanet</code>.<br/>"
+        "• <i>Inferred Knowledge:</i> Sibling relationship to Kepler-186 b, d, e deduced via symmetric property <code>hasSiblingPlanet</code>.",
+        body_style
+    ))
+    story.append(Spacer(1, 3))
+
+    # Figure 6: Knowledge Provenance Explorer Tab (Stacked full width, zero stretching)
+    fig6 = make_figure_block(
+        fig_dir / "fig3_provenance_tab.png",
+        "<b>Figure 6:</b> Multi-tier Knowledge Provenance Explorer exposing empirical NASA archive triples (planetary radius, orbital distance, stellar temperature) for verifiable scientific provenance.",
+        width=380
+    )
+    story.append(fig6)
+    story.append(Spacer(1, 6))
+
+    story.append(Paragraph(
         "<b>Example 3 (Insufficient Evidence Handling):</b><br/>"
         "• <i>Query:</i> 'Has biological vegetation or alien life been observed on TOI-700 d?'<br/>"
         "• <i>Response:</i> The system explicitly refuses to extrapolate, stating that the NASA archive composite table stores physical and stellar parameters, not direct biosignatures or atmospheric gas observations.",
         body_style
     ))
-    story.append(Spacer(1, 5))
+    story.append(Spacer(1, 3))
 
-    # Side-by-Side: Figure 6 (Provenance Explorer) + Figure 7 (Refusal Warning)
-    fig6_7_row = make_two_figures_row(
-        fig_dir / "fig3_provenance_tab.png",
-        "<b>Figure 6:</b> Knowledge Provenance Explorer exposing verifiable NASA triples.",
+    # Figure 7: Hallucination Prevention Refusal Warning (Stacked full width, zero stretching)
+    fig7 = make_figure_block(
         fig_dir / "fig4_refusal_warning.jpg",
-        "<b>Figure 7:</b> Negative constraint enforcement and hallucination prevention on unrecorded queries.",
-        col_width=250, img_width=244, img_height=140
+        "<b>Figure 7:</b> Negative constraint enforcement and hallucination prevention: ExoGraph strictly issues an evidence-insufficient refusal when queried about unrecorded biosignatures or alien life.",
+        width=380
     )
-    story.append(fig6_7_row)
-    story.append(PageBreak())
+    story.append(fig7)
+    story.append(Spacer(1, 8))
 
-    # =========================================================================
-    # PAGE 5: Section 5 (Team Contributions Table), Video Guide, Conclusion
-    # =========================================================================
+    # 5. Team Member Contributions (UNTOUCHED)
     story.append(Paragraph("5. Team Member Contributions and Repository Verification", h1_style))
-    story.append(Spacer(1, 2))
-
-    # Team Contributions Table (UNTOUCHED)
     contrib_data = [
         [Paragraph("Member Name", table_header),
          Paragraph("Roll Number", table_header),
@@ -418,18 +419,20 @@ def build_pdf():
     story.append(contrib_table)
     story.append(Spacer(1, 8))
 
+    # 6. Video Demonstration Guide (CLEAN TEXT - NO EMOJI / NO BLACK BOX)
     story.append(Paragraph("6. Video Demonstration Guide & Timestamps", h1_style))
     story.append(Paragraph(
         "A structured 3–5 minute recorded video demonstrates the live system across all rubric milestones:<br/>"
         "• <b>0:00–0:45 (GraphDB Scale & Visual Graph):</b> Live inspection of 12,584 statements; expanding TRAPPIST-1 e node connections.<br/>"
         "• <b>0:45–1:45 (Option D Hybrid Reasoning):</b> Terminal execution of <code>hybrid_reasoner.py</code> (Tier 1 rules + Tier 2 TransE ranking).<br/>"
         "• <b>1:45–3:15 (Streamlit App & Provenance Explorer):</b> Question answering with multi-tab explicit, inferred, and vector proof.<br/>"
-        "• <b>3:15–4:30 (Safety Refusal & Evaluation Summary):</b> Live trigger of insufficient evidence refusal and review of 80% accuracy gain.<br/>"
-        "🔗 <b>YouTube Demonstration Link:</b> <font color='#1E3A8A'><u>https://youtu.be/G0_dDOEpP28</u></font>",
+        "• <b>3:15–4:30 (Safety Refusal & Evaluation Summary):</b> Live trigger of insufficient evidence refusal and review of 80% accuracy gain.<br/><br/>"
+        "<b>YouTube Demonstration Link:</b> <font color='#1E3A8A'><u>https://youtu.be/G0_dDOEpP28</u></font>",
         body_style
     ))
     story.append(Spacer(1, 6))
 
+    # 7. Conclusion
     story.append(Paragraph("7. Conclusion", h1_style))
     story.append(Paragraph(
         "ExoGraph demonstrates that combining symbolic Knowledge Graph reasoning with continuous latent embeddings overcomes the core limitations of standalone generative AI in scientific domains. "
